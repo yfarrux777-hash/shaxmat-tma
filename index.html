@@ -91,7 +91,7 @@
 
     .piece-img { width: 85%; height: 85%; object-fit: contain; pointer-events: none; z-index: 5; }
 
-    /* RAMKASIZ 3D Three.js Container */
+    /* RAMKASIZ 3D HDR Ultra Realistic Doska */
     #board-3d-container {
       width: 100%; aspect-ratio: 1 / 1; max-width: 400px;
       margin: 0 auto; border-radius: 0; overflow: hidden;
@@ -710,7 +710,7 @@
       renderBoard(); checkGameOver();
     }
 
-    /* ==================== 3D: HDR ULTRA REALISTIC (OCH & TO‘QROQ QAYMOQRANG) ==================== */
+    /* ==================== 3D: HDR ULTRA REALISTIC (OCH & TO‘Q SABZIRANG) ==================== */
     let threeInited = false, scene, camera, renderer, controls, raycaster, pointer;
     let boardGroup, piecesGroup, markersGroup, squareMeshes = [];
     let lightSqTex, darkSqTex, lightPieceTex, darkPieceTex;
@@ -740,7 +740,7 @@
     function makeLabelSprite(text) {
       const canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 64;
       const ctx = canvas.getContext('2d');
-      ctx.font = 'bold 34px sans-serif'; ctx.fillStyle = 'rgba(245,232,199,0.85)';
+      ctx.font = 'bold 34px sans-serif'; ctx.fillStyle = 'rgba(243,198,148,0.88)';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 32, 32);
       const tex = new THREE.CanvasTexture(canvas);
       const mesh = new THREE.Mesh(
@@ -828,9 +828,9 @@
       const container = document.getElementById('board-3d-container');
       const w = container.clientWidth || 360, h = container.clientHeight || 360;
 
-      // Och qaymoqrang va to‘qroq qaymoqrang (yog‘och tekstura bilan)
-      lightSqTex    = createWoodTexture('#f5e8c7', '#dfc896', 0.12);
-      darkSqTex     = createWoodTexture('#c4a26e', '#9c7844', 0.18);
+      // Ochroq sabzirang va to‘q sabzirang (yog‘och tekstura bilan)
+      lightSqTex    = createWoodTexture('#f3c694', '#e0a467', 0.14);
+      darkSqTex     = createWoodTexture('#c4621d', '#93410d', 0.2);
       lightPieceTex = createWoodTexture('#f2dfc0', '#cfb07a', 0.14);
       darkPieceTex  = createWoodTexture('#6b281a', '#3a1109', 0.26);
 
