@@ -343,9 +343,24 @@
         </div>
       </div>
 
-      <!-- 3D Dizayn (Doska va donalar alohida) -->
+      <!-- 3D Dizayn (Shakl, Doska va Donalar alohida) -->
       <div class="glass rounded-2xl p-4 space-y-3.5 border border-amber-500/20">
         <h3 id="txt-design-3d" class="font-bold text-sm">Dizayn (3D)</h3>
+
+        <div>
+          <p id="txt-3d-model" class="text-xs font-bold mb-2 text-[var(--text-muted)]">3D Donalar shakli</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="apply3DPieceModel('medieval')" id="m3d-medieval" class="preset-card">
+              <p class="text-[12px] font-black">⚔️ <span id="txt-m3d-medieval">O‘rta asr</span></p>
+              <p class="text-[10px] text-[var(--text-muted)]">Ritsar, qalqon, qal’a</p>
+            </button>
+            <button onclick="apply3DPieceModel('classic')" id="m3d-classic" class="preset-card">
+              <p class="text-[12px] font-black">♛ <span id="txt-m3d-classic">Klassik</span></p>
+              <p class="text-[10px] text-[var(--text-muted)]">Silliq turnir shakli</p>
+            </button>
+          </div>
+        </div>
+
         <div>
           <p id="txt-3d-board" class="text-xs font-bold mb-2 text-[var(--text-muted)]">3D Doska ranglari</p>
           <div class="grid grid-cols-2 gap-2">
@@ -431,7 +446,7 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    const ADMIN_IDS = ['6033060623'];
+    const ADMIN_IDS = ['SIZNING_TELEGRAM_ID_INGIZ'];
     let isAdmin = false;
 
     const i18n = {
@@ -446,6 +461,7 @@
         joinPh: 'Kod (masalan: SHX-123)', join: 'Kirish',
         rating: 'Reyting', wins: 'G‘alaba', losses: 'Mag‘lub', draws: 'Durang', friends: 'Do‘stlar',
         design: 'Dizayn (2D)', pieces: 'Donalar (2D)', design3d: 'Dizayn (3D)',
+        model3d: '3D Donalar shakli', m3dMedieval: 'O‘rta asr', m3dClassic: 'Klassik',
         board3d: '3D Doska ranglari', pieces3d: '3D Donalar ranglari',
         b3dCarrot: 'Sabzirang', b3dCream: 'Qaymoqrang', b3dEmerald: 'Zumrad', b3dMarble: 'Marmar',
         p3dWood: 'Klassik yog‘och', p3dBw: 'Oq / Qora', p3dMetal: 'Kumush / Oltin', p3dEmerald: 'Oq / Zumrad',
@@ -468,6 +484,7 @@
         joinPh: 'Код (напр: SHX-123)', join: 'Войти',
         rating: 'Рейтинг', wins: 'Победы', losses: 'Пораж.', draws: 'Ничьи', friends: 'Друзья',
         design: 'Дизайн (2D)', pieces: 'Фигуры (2D)', design3d: 'Дизайн (3D)',
+        model3d: 'Форма 3D фигур', m3dMedieval: 'Средневековье', m3dClassic: 'Классика',
         board3d: 'Цвета 3D доски', pieces3d: 'Цвета 3D фигур',
         b3dCarrot: 'Оранжевый', b3dCream: 'Кремовый', b3dEmerald: 'Изумруд', b3dMarble: 'Мрамор',
         p3dWood: 'Классик дерево', p3dBw: 'Белые / Чёрные', p3dMetal: 'Серебро / Золото', p3dEmerald: 'Белые / Изумруд',
@@ -490,6 +507,7 @@
         joinPh: 'Code (e.g. SHX-123)', join: 'Join',
         rating: 'Rating', wins: 'Wins', losses: 'Losses', draws: 'Draws', friends: 'Friends',
         design: 'Design (2D)', pieces: 'Pieces (2D)', design3d: 'Design (3D)',
+        model3d: '3D Piece Style', m3dMedieval: 'Medieval', m3dClassic: 'Classic',
         board3d: '3D Board Colors', pieces3d: '3D Piece Colors',
         b3dCarrot: 'Orange', b3dCream: 'Cream', b3dEmerald: 'Emerald', b3dMarble: 'Marble',
         p3dWood: 'Classic Wood', p3dBw: 'White / Black', p3dMetal: 'Silver / Gold', p3dEmerald: 'White / Emerald',
@@ -551,6 +569,7 @@
     let pieceStyle = localStorage.getItem('chess_piece_style') || 'cburnett';
     let board3DTheme = localStorage.getItem('chess_3d_board') || 'carrot';
     let piece3DTheme = localStorage.getItem('chess_3d_piece') || 'wood';
+    let piece3DModel = localStorage.getItem('chess_3d_model') || 'medieval';
     let difficulty = 2, isFlipped = false, is3D = false, isOnline = false, myColor = 'w';
     let selectedSquare = null, lastMove = null, roomRef = null, gameOverShown = false;
     const game = new Chess();
@@ -585,6 +604,9 @@
       document.getElementById('txt-design').textContent = t.design;
       document.getElementById('txt-pieces').textContent = t.pieces;
       document.getElementById('txt-design-3d').textContent = t.design3d;
+      document.getElementById('txt-3d-model').textContent = t.model3d;
+      document.getElementById('txt-m3d-medieval').textContent = t.m3dMedieval;
+      document.getElementById('txt-m3d-classic').textContent = t.m3dClassic;
       document.getElementById('txt-3d-board').textContent = t.board3d;
       document.getElementById('txt-3d-pieces').textContent = t.pieces3d;
       document.getElementById('txt-b3d-carrot').textContent = t.b3dCarrot;
@@ -801,7 +823,7 @@
       renderBoard(); checkGameOver();
     }
 
-    /* ==================== 3D: HDR ULTRA REALISTIC ==================== */
+    /* ==================== 3D: MEDIEVAL & KLASSIK ==================== */
     let threeInited = false, scene, camera, renderer, controls, raycaster, pointer;
     let boardGroup, piecesGroup, markersGroup, squareMeshes = [];
     let lightSqTex, darkSqTex, lightPieceTex, darkPieceTex;
@@ -823,6 +845,23 @@
         ctx.stroke();
       }
       ctx.globalAlpha = 1;
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
+
+    function createBrickTexture(baseHex, lineHex) {
+      const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 256;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+      ctx.strokeStyle = lineHex; ctx.lineWidth = 4;
+      for (let y = 0; y < 256; y += 32) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(256, y); ctx.stroke();
+        const offset = (y / 32) % 2 === 0 ? 0 : 32;
+        for (let x = offset; x < 256; x += 64) {
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + 32); ctx.stroke();
+        }
+      }
       const tex = new THREE.CanvasTexture(canvas);
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       return tex;
@@ -858,25 +897,106 @@
       return mesh;
     }
 
-    function createRealisticPiece(type, color) {
-      const pt = piece3DThemes[piece3DTheme] || piece3DThemes.wood;
+    function createMedievalPiece(type, color, mat, accentMat, pt) {
+      const group = new THREE.Group();
+      const lathe = (pts, seg = 36) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
       const isWhite = color === 'w';
-      const mat = new THREE.MeshPhysicalMaterial({
-        map: isWhite ? lightPieceTex : darkPieceTex,
-        color: isWhite ? pt.wc : pt.bc,
-        roughness: isWhite ? 0.16 : 0.14,
-        metalness: pt.metal,
-        clearcoat: 0.9,
-        clearcoatRoughness: 0.1
-      });
-      const accentMat = new THREE.MeshPhysicalMaterial({
-        color: isWhite ? pt.wa : pt.ba,
-        roughness: 0.22,
-        metalness: Math.min(0.8, pt.metal + 0.08),
-        clearcoat: 0.75,
-        clearcoatRoughness: 0.16
-      });
 
+      // O‘rta asr dumaloq poydevori
+      const base = new THREE.Mesh(lathe([[0,0],[0.42,0],[0.42,0.08],[0.38,0.14],[0.39,0.22],[0.32,0.28],[0,0.28]]), mat);
+      group.add(base);
+
+      if (type === 'p') {
+        // Tiz cho‘kkan ritsar va qalqon
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.22, 0.42, 20), mat);
+        body.position.set(0, 0.48, -0.02); group.add(body);
+        const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 16), mat);
+        shoulders.scale.set(1.1, 0.65, 0.85); shoulders.position.set(0, 0.66, -0.02); group.add(shoulders);
+        const helm = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), accentMat);
+        helm.position.set(0, 0.82, 0.02); group.add(helm);
+        // Qalqon
+        const shield = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.34, 0.05), accentMat);
+        shield.position.set(0.08, 0.5, 0.19); shield.rotation.x = -0.18; group.add(shield);
+      } else if (type === 'r') {
+        // G‘ishtli qal’a minorasi
+        const brickTex = createBrickTexture(isWhite ? pt.wl : pt.bl, isWhite ? pt.wg : pt.bg);
+        const towerMat = new THREE.MeshPhysicalMaterial({ map: brickTex, color: isWhite ? pt.wc : pt.bc, roughness: 0.32, metalness: pt.metal, clearcoat: 0.4 });
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.31, 0.78, 32), towerMat);
+        tower.position.y = 0.67; group.add(tower);
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.29, 0.14, 32), mat);
+        rim.position.y = 1.08; group.add(rim);
+        for (let i = 0; i < 6; i++) {
+          const merlon = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.16, 0.12), mat);
+          const a = (i / 6) * Math.PI * 2;
+          merlon.position.set(Math.cos(a) * 0.27, 1.2, Math.sin(a) * 0.27);
+          merlon.rotation.y = -a + Math.PI / 2;
+          group.add(merlon);
+        }
+      } else if (type === 'n') {
+        // Ot va ustidagi nayzali ritsar
+        const horseBody = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.5), mat);
+        horseBody.position.set(0, 0.46, 0.02); horseBody.rotation.x = -0.25; group.add(horseBody);
+        const horseNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.15, 0.4, 20), mat);
+        horseNeck.position.set(0, 0.72, 0.18); horseNeck.rotation.x = 0.38; group.add(horseNeck);
+        const horseHead = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.3), mat);
+        horseHead.position.set(0, 0.9, 0.3); horseHead.rotation.x = 0.35; group.add(horseHead);
+        // Ritsar
+        const rider = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.13, 0.42, 16), accentMat);
+        rider.position.set(0, 0.78, -0.04); group.add(rider);
+        const helm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.16, 16), accentMat);
+        helm.position.set(0, 1.06, -0.04); group.add(helm);
+        // Uzun nayza
+        const lance = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.025, 1.15, 12), accentMat);
+        lance.position.set(0.18, 0.96, 0.12); lance.rotation.z = -0.25; group.add(lance);
+      } else if (type === 'b') {
+        // Tik turgan yepiskop / jangchi + assa
+        const robe = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.25, 0.85, 24), mat);
+        robe.position.y = 0.7; group.add(robe);
+        const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.19, 20, 16), mat);
+        shoulders.scale.set(1.15, 0.65, 0.85); shoulders.position.y = 1.06; group.add(shoulders);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 20), mat);
+        head.position.y = 1.24; group.add(head);
+        const mitre = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.28, 16), accentMat);
+        mitre.position.y = 1.44; group.add(mitre);
+        const staff = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.02, 1.12, 10), accentMat);
+        staff.position.set(0.2, 0.85, 0.08); group.add(staff);
+      } else if (type === 'q') {
+        // Keng etakli qirolicha + baland yoqa + toj
+        const dress = new THREE.Mesh(lathe([[0,0],[0.3,0],[0.24,0.35],[0.15,0.72],[0.18,0.88],[0,0.88]]), mat);
+        dress.position.y = 0.28; group.add(dress);
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.14, 0.24, 20, 1, true, Math.PI * 0.15, Math.PI * 1.7), accentMat);
+        collar.rotation.y = Math.PI; collar.position.y = 1.22; group.add(collar);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 20, 20), mat);
+        head.position.y = 1.28; group.add(head);
+        for (let i = 0; i < 6; i++) {
+          const tip = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.14, 8), accentMat);
+          const a = (i / 6) * Math.PI * 2;
+          tip.position.set(Math.cos(a) * 0.1, 1.44, Math.sin(a) * 0.1);
+          group.add(tip);
+        }
+      } else if (type === 'k') {
+        // Qirol: keng mantiya + qilich + belbog‘ + xochli toj
+        const cloak = new THREE.Mesh(lathe([[0,0],[0.32,0],[0.26,0.4],[0.22,0.88],[0.26,0.96],[0,0.96]]), mat);
+        cloak.position.y = 0.28; group.add(cloak);
+        const belt = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 12, 24), accentMat);
+        belt.rotation.x = Math.PI / 2; belt.position.y = 1.14; group.add(belt);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), mat);
+        head.position.y = 1.36; group.add(head);
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.13, 0.12, 16), accentMat);
+        crown.position.y = 1.48; group.add(crown);
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.22, 0.05), accentMat); vBar.position.y = 1.62; group.add(vBar);
+        const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.05, 0.05), accentMat); hBar.position.y = 1.64; group.add(hBar);
+        const sword = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.82, 0.08), accentMat);
+        sword.position.set(-0.22, 0.68, 0.12); group.add(sword);
+      }
+
+      group.children.forEach(c => { c.castShadow = true; c.receiveShadow = true; });
+      if ((type === 'n' || type === 'p') && color === 'b') group.rotation.y = Math.PI;
+      group.scale.set(0.7, 0.7, 0.7);
+      return group;
+    }
+
+    function createClassicPiece(type, color, mat, accentMat) {
       const group = new THREE.Group();
       const lathe = (pts, seg = 40) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
 
@@ -931,6 +1051,29 @@
       return group;
     }
 
+    function createRealisticPiece(type, color) {
+      const pt = piece3DThemes[piece3DTheme] || piece3DThemes.wood;
+      const isWhite = color === 'w';
+      const mat = new THREE.MeshPhysicalMaterial({
+        map: isWhite ? lightPieceTex : darkPieceTex,
+        color: isWhite ? pt.wc : pt.bc,
+        roughness: isWhite ? 0.18 : 0.16,
+        metalness: pt.metal,
+        clearcoat: 0.85,
+        clearcoatRoughness: 0.12
+      });
+      const accentMat = new THREE.MeshPhysicalMaterial({
+        color: isWhite ? pt.wa : pt.ba,
+        roughness: 0.22,
+        metalness: Math.min(0.85, pt.metal + 0.12),
+        clearcoat: 0.78,
+        clearcoatRoughness: 0.15
+      });
+      return piece3DModel === 'medieval'
+        ? createMedievalPiece(type, color, mat, accentMat, pt)
+        : createClassicPiece(type, color, mat, accentMat);
+    }
+
     function initThree() {
       if (threeInited) return;
       const container = document.getElementById('board-3d-container');
@@ -949,7 +1092,7 @@
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMappingExposure = 1.14;
       renderer.outputEncoding = THREE.sRGBEncoding;
       container.innerHTML = ''; container.appendChild(renderer.domElement);
 
@@ -958,7 +1101,7 @@
       controls.maxPolarAngle = Math.PI / 2.06; controls.minDistance = 5; controls.maxDistance = 18;
 
       scene.add(new THREE.HemisphereLight(0xfff7e6, 0x3b2a1e, 0.85));
-      const keyLight = new THREE.DirectionalLight(0xfff4df, 1.35);
+      const keyLight = new THREE.DirectionalLight(0xfff4df, 1.38);
       keyLight.position.set(6, 14, 7);
       keyLight.castShadow = true;
       keyLight.shadow.mapSize.set(2048, 2048);
@@ -966,7 +1109,7 @@
       keyLight.shadow.radius = 3;
       scene.add(keyLight);
 
-      const rimLight = new THREE.DirectionalLight(0xe0f2fe, 0.45);
+      const rimLight = new THREE.DirectionalLight(0xe0f2fe, 0.48);
       rimLight.position.set(-7, 7, -6);
       scene.add(rimLight);
 
@@ -1057,6 +1200,13 @@
         sync3DBoard();
       }
       ['btn-3d', 'btn-3d-online'].forEach(id => { const b = document.getElementById(id); b.textContent = is3D ? '3D' : '2D'; b.style.color = is3D ? 'var(--accent)' : 'var(--text)'; });
+    }
+
+    function apply3DPieceModel(name) {
+      piece3DModel = (name === 'classic') ? 'classic' : 'medieval';
+      localStorage.setItem('chess_3d_model', piece3DModel);
+      ['medieval', 'classic'].forEach(k => document.getElementById(`m3d-${k}`)?.classList.toggle('active', k === piece3DModel));
+      if (threeInited) sync3DBoard();
     }
 
     function apply3DBoardTheme(name) {
@@ -1275,6 +1425,7 @@
 
     applyPreset(localStorage.getItem('chess_preset') || 'emerald');
     setPieceStyle(pieceStyle === 'merida' ? 'staunty' : pieceStyle);
+    apply3DPieceModel(piece3DModel);
     apply3DBoardTheme(board3DTheme);
     apply3DPieceTheme(piece3DTheme);
     applyTranslations();
