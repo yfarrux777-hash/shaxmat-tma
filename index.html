@@ -94,8 +94,10 @@
     /* RAMKASIZ 3D Three.js Container */
     #board-3d-container {
       width: 100%; aspect-ratio: 1 / 1; max-width: 400px;
-      margin: 0 auto; border-radius: 0; overflow: hidden;
-      border: none; background: transparent; touch-action: none; position: relative;
+      margin: 0 auto; border-radius: 10px; overflow: hidden;
+      border: 4px solid #f5eedc;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.55);
+      background: #0a1418; touch-action: none; position: relative;
     }
     #board-3d-container canvas { display: block; width: 100% !important; height: 100% !important; }
 
@@ -134,7 +136,6 @@
   <canvas id="confetti-canvas"></canvas>
   <div id="toast-banner" class="hidden glass px-4 py-2.5 rounded-2xl text-xs font-bold shadow-2xl border border-emerald-500/40 whitespace-nowrap"></div>
 
-  <!-- Bloklangan foydalanuvchi ekrani -->
   <div id="blocked-screen" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-6 text-center">
     <div class="glass rounded-3xl p-6 max-w-xs w-full border border-rose-500/40">
       <div class="text-5xl mb-3">⛔</div>
@@ -143,7 +144,6 @@
     </div>
   </div>
 
-  <!-- Do'stlashish taklifi modali -->
   <div id="friend-req-modal" class="hidden fixed inset-0 z-[85] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="glass rounded-3xl p-5 text-center max-w-xs w-full border border-sky-500/40 shadow-2xl space-y-3">
       <div class="text-4xl">🤝</div>
@@ -156,7 +156,6 @@
     </div>
   </div>
 
-  <!-- G'alaba / Mag'lubiyat Modali -->
   <div id="win-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="glass rounded-3xl p-6 text-center max-w-xs w-full border border-emerald-500/40 shadow-2xl">
       <div id="win-emoji" class="text-5xl mb-2">🏆</div>
@@ -166,7 +165,6 @@
     </div>
   </div>
 
-  <!-- Header -->
   <header class="sticky top-0 z-40 glass app-header">
     <div class="relative">
       <button onclick="toggleLangMenu()" id="lang-trigger" class="glass px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1">
@@ -186,8 +184,6 @@
   </header>
 
   <main class="max-w-md mx-auto px-3 pt-3">
-
-    <!-- 1-TAB: O'YIN -->
     <section id="tab-game" class="space-y-2.5">
       <div id="ai-bar" class="glass rounded-2xl p-2 flex items-center justify-between gap-2 relative z-30">
         <button type="button" onclick="toggleDiffMenu(event)" class="flex-1 flex items-center justify-between px-3 py-2 rounded-xl bg-black/25 border border-[var(--border)] text-xs font-bold">
@@ -216,7 +212,6 @@
         </div>
       </div>
 
-      <!-- 2D Doska -->
       <div class="board-stage" id="board-stage">
         <div id="board-wrapper" class="board-wrapper">
           <div id="board" class="chess-board"></div>
@@ -227,10 +222,9 @@
         </div>
       </div>
 
-      <!-- RAMKASIZ 3D Three.js Doska -->
+      <!-- 3D Yog'och Three.js Doska -->
       <div id="board-3d-container" class="hidden"></div>
 
-      <!-- Boshqaruv tugmalari -->
       <div class="relative flex items-center gap-2">
         <button onclick="undoMove()" id="btn-undo" class="glass icon-btn flex-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
@@ -262,7 +256,6 @@
         </div>
       </div>
 
-      <!-- Status PASTDA -->
       <div class="glass rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
         <span id="game-status" class="font-semibold">Sizning yurishingiz</span>
         <span id="turn-badge" class="px-2.5 py-0.5 rounded-md font-bold text-[11px]" style="background: var(--accent-soft); color: var(--accent);">Oq</span>
@@ -277,7 +270,6 @@
       </div>
     </section>
 
-    <!-- 2-TAB: GLOBAL REYTING | XONA YARATISH -->
     <section id="tab-friends" class="hidden-tab space-y-3">
       <div class="glass rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
@@ -310,7 +302,6 @@
       </div>
     </section>
 
-    <!-- 3-TAB: PROFIL -> STATISTIKA -> DIZAYN -> MENING DO'STLARIM -> ADMIN -->
     <section id="tab-profile" class="hidden-tab space-y-3">
       <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
         <div class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center font-bold text-xl text-white shrink-0" style="background: var(--accent);">
@@ -330,7 +321,6 @@
         <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-sky-400" id="stat-friendly">0</p><p id="txt-stat-friends" class="text-[10px] text-[var(--text-muted)]">Do‘stlar</p></div>
       </div>
 
-      <!-- DIZAYN -->
       <div class="glass rounded-2xl p-4 space-y-3.5">
         <h3 id="txt-design" class="font-bold text-sm">Dizayn</h3>
         <div class="grid grid-cols-2 gap-2">
@@ -341,16 +331,15 @@
         </div>
         <div>
           <p id="txt-pieces" class="text-xs font-bold mb-2">Donalar</p>
-          <!-- 3-chi dona endi MERIDA -->
+          <!-- 3-chi dona endi STAUNTY -->
           <div class="grid grid-cols-3 gap-2">
             <button onclick="setPieceStyle('cburnett')" id="ps-cburnett" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/wN.svg" alt=""></button>
             <button onclick="setPieceStyle('maestro')" id="ps-maestro" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/maestro/wN.svg" alt=""></button>
-            <button onclick="setPieceStyle('merida')" id="ps-merida" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/merida/wN.svg" alt=""></button>
+            <button onclick="setPieceStyle('staunty')" id="ps-staunty" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/staunty/wN.svg" alt=""></button>
           </div>
         </div>
       </div>
 
-      <!-- MENING DO'STLARIM -->
       <div class="glass rounded-3xl p-4 space-y-3 border border-sky-500/20">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
@@ -362,7 +351,6 @@
         <div id="friends-list-profile" class="space-y-2 text-xs"></div>
       </div>
 
-      <!-- ADMIN PANEL FAQAT GLAVNIY (ADMIN_IDS) DA CHIQADI -->
       <div id="admin-panel" class="hidden glass rounded-2xl p-4 space-y-2.5 border border-emerald-500/40">
         <div class="flex items-center justify-between">
           <h3 id="txt-admin-title" class="text-xs font-black text-emerald-400 tracking-wide">ADMIN BOSHQARUV</h3>
@@ -392,7 +380,6 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // FAQAT GLAVNIY (ADMIN) TELEGRAM ID'LARINI SHU YERGA YOZING
     const ADMIN_IDS = ['6033060623'];
     let isAdmin = false;
 
@@ -542,8 +529,7 @@
       document.getElementById('txt-freq-accept').textContent = t.freqAccept;
       document.getElementById('txt-continue').textContent = t.continue;
       document.getElementById('profile-rating').textContent = `${t.rating}: ${stats.rating}`;
-      updateStatus();
-      renderFriendsList();
+      updateStatus(); renderFriendsList();
     }
 
     function syncUserToCloud() {
@@ -567,15 +553,7 @@
         const ch = (f.name || 'U')[0].toUpperCase();
         const div = document.createElement('div');
         div.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-gradient-to-r from-sky-500/10 to-emerald-500/5 border border-white/10';
-        div.innerHTML = `
-          <div class="flex items-center gap-2.5">
-            <div class="w-9 h-9 rounded-xl bg-sky-500/25 text-sky-300 font-black flex items-center justify-center text-sm">${ch}</div>
-            <div>
-              <p class="font-bold text-xs text-[var(--text)]">${f.name}</p>
-              <p class="text-[10px] text-[var(--text-muted)]">ID: ${f.id}</p>
-            </div>
-          </div>
-          <span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">✓</span>`;
+        div.innerHTML = `<div class="flex items-center gap-2.5"><div class="w-9 h-9 rounded-xl bg-sky-500/25 text-sky-300 font-black flex items-center justify-center text-sm">${ch}</div><div><p class="font-bold text-xs text-[var(--text)]">${f.name}</p><p class="text-[10px] text-[var(--text-muted)]">ID: ${f.id}</p></div></div><span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">✓</span>`;
         box.appendChild(div);
       });
     }
@@ -585,8 +563,7 @@
       if (!myFriends.some(x => x.id === id)) {
         myFriends.push({ id, name: name || T().player });
         localStorage.setItem('chess_friends', JSON.stringify(myFriends));
-        renderFriendsList();
-        showToast(`${name} +`, 'text-sky-400');
+        renderFriendsList(); showToast(`${name} +`, 'text-sky-400');
       }
     }
 
@@ -646,15 +623,7 @@
           item.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/5 border border-[var(--border)]';
           const blkText = u.blocked ? T().unblock : T().block;
           const blkColor = u.blocked ? 'bg-emerald-600' : 'bg-amber-600';
-          item.innerHTML = `
-            <div class="truncate">
-              <p class="font-bold truncate ${u.blocked ? 'text-rose-400 line-through' : ''}">${u.name || T().player}</p>
-              <p class="text-[9px] text-[var(--text-muted)]">ID: ${u.id} • ${u.rating || 1200}</p>
-            </div>
-            <div class="flex gap-1 shrink-0">
-              <button onclick="toggleBlockUser('${u.id}', ${!!u.blocked})" class="px-2 py-1 rounded-lg text-[10px] font-bold text-white ${blkColor}">${blkText}</button>
-              <button onclick="kickUser('${u.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold text-white bg-rose-600">${T().kick}</button>
-            </div>`;
+          item.innerHTML = `<div class="truncate"><p class="font-bold truncate ${u.blocked ? 'text-rose-400 line-through' : ''}">${u.name || T().player}</p><p class="text-[9px] text-[var(--text-muted)]">ID: ${u.id} • ${u.rating || 1200}</p></div><div class="flex gap-1 shrink-0"><button onclick="toggleBlockUser('${u.id}', ${!!u.blocked})" class="px-2 py-1 rounded-lg text-[10px] font-bold text-white ${blkColor}">${blkText}</button><button onclick="kickUser('${u.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold text-white bg-rose-600">${T().kick}</button></div>`;
           abox.appendChild(item);
         });
       }
@@ -687,15 +656,11 @@
     function evaluateBoard(g) {
       if (g.in_checkmate()) return g.turn() === 'w' ? -99999 : 99999;
       if (g.in_draw() || g.in_stalemate() || g.in_threefold_repetition()) return 0;
-      const b = g.board();
-      let score = 0;
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const p = b[r][c];
-          if (!p) continue;
-          const val = PIECE_VAL[p.type] + (p.type !== 'k' ? CENTER_BONUS[r][c] : 0);
-          score += p.color === 'b' ? val : -val;
-        }
+      const b = g.board(); let score = 0;
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = b[r][c]; if (!p) continue;
+        const val = PIECE_VAL[p.type] + (p.type !== 'k' ? CENTER_BONUS[r][c] : 0);
+        score += p.color === 'b' ? val : -val;
       }
       return score;
     }
@@ -703,135 +668,134 @@
     function minimax(g, depth, alpha, beta, isMax) {
       if (depth === 0 || g.game_over()) return evaluateBoard(g);
       const moves = g.moves({ verbose: true });
-      // Tezroq alpha-beta kesish uchun yurishlarni tartiblash (olishlar birinchi)
       moves.sort((a, b) => (b.captured ? PIECE_VAL[b.captured] : 0) - (a.captured ? PIECE_VAL[a.captured] : 0));
-
       if (isMax) {
         let best = -Infinity;
         for (const m of moves) {
-          g.move(m);
-          const val = minimax(g, depth - 1, alpha, beta, false);
-          g.undo();
-          if (val > best) best = val;
-          if (best > alpha) alpha = best;
-          if (beta <= alpha) break;
+          g.move(m); const val = minimax(g, depth - 1, alpha, beta, false); g.undo();
+          if (val > best) best = val; if (best > alpha) alpha = best; if (beta <= alpha) break;
         }
         return best;
       } else {
         let best = Infinity;
         for (const m of moves) {
-          g.move(m);
-          const val = minimax(g, depth - 1, alpha, beta, true);
-          g.undo();
-          if (val < best) best = val;
-          if (best < beta) beta = best;
-          if (beta <= alpha) break;
+          g.move(m); const val = minimax(g, depth - 1, alpha, beta, true); g.undo();
+          if (val < best) best = val; if (best < beta) beta = best; if (beta <= alpha) break;
         }
         return best;
       }
     }
 
     function findBestMove(g, depth) {
-      const moves = g.moves({ verbose: true });
-      if (!moves.length) return null;
+      const moves = g.moves({ verbose: true }); if (!moves.length) return null;
       moves.sort((a, b) => (b.captured ? PIECE_VAL[b.captured] : 0) - (a.captured ? PIECE_VAL[a.captured] : 0));
       let bestMove = moves[0], bestVal = -Infinity;
       for (const m of moves) {
-        g.move(m);
-        const val = minimax(g, depth - 1, -Infinity, Infinity, false);
-        g.undo();
+        g.move(m); const val = minimax(g, depth - 1, -Infinity, Infinity, false); g.undo();
         if (val > bestVal) { bestVal = val; bestMove = m; }
       }
       return bestMove;
     }
 
     function makeAIMove() {
-      const ms = game.moves({ verbose: true });
-      if (!ms.length) return;
+      const ms = game.moves({ verbose: true }); if (!ms.length) return;
       let chosen;
-      if (difficulty === 1) {
-        chosen = ms[Math.floor(Math.random() * ms.length)];
-      } else if (difficulty === 2) {
-        chosen = findBestMove(game, 1);
-      } else if (difficulty === 3) {
-        chosen = findBestMove(game, 2);
-      } else if (difficulty === 4) {
-        chosen = findBestMove(game, 3); // Master
-      } else {
-        chosen = findBestMove(game, 4); // Grand Master
-      }
+      if (difficulty === 1) chosen = ms[Math.floor(Math.random() * ms.length)];
+      else if (difficulty === 2) chosen = findBestMove(game, 1);
+      else if (difficulty === 3) chosen = findBestMove(game, 2);
+      else if (difficulty === 4) chosen = findBestMove(game, 3);
+      else chosen = findBestMove(game, 4);
       if (!chosen) return;
-      const res = game.move(chosen);
-      lastMove = { from: res.from, to: res.to };
-      renderBoard();
-      checkGameOver();
+      const res = game.move(chosen); lastMove = { from: res.from, to: res.to };
+      renderBoard(); checkGameOver();
     }
 
-    /* ==================== 3D: OQ-YASHIL DOSKA | QAYMOQRANG & KULRANG DONALAR ==================== */
+    /* ==================== 3D: RASMDAGI KABI YOG'OCH DIZAYN ==================== */
     let threeInited = false, scene, camera, renderer, controls, raycaster, pointer;
     let boardGroup, piecesGroup, markersGroup, squareMeshes = [];
+    let lightWoodTex, darkWoodTex, lightPieceTex, darkPieceTex;
     const SQ_SIZE = 1;
-    const LIGHT_SQ_3D = 0xe2e8f0; // Oq katak
-    const DARK_SQ_3D  = 0x15803d; // Yashil katak
 
-    function makeLabelSprite(text) {
-      const canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 64;
+    function createWoodTexture(baseHex, stripeHex, contrast = 0.14) {
+      const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 256;
       const ctx = canvas.getContext('2d');
-      ctx.font = 'bold 34px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.75)';
-      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 32, 32);
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+      for (let i = 0; i < 65; i++) {
+        ctx.strokeStyle = stripeHex;
+        ctx.globalAlpha = contrast * (0.3 + Math.random() * 0.7);
+        ctx.lineWidth = 1 + Math.random() * 3;
+        ctx.beginPath();
+        const y = Math.random() * 256;
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(85, y + (Math.random() - 0.5) * 18, 170, y + (Math.random() - 0.5) * 18, 256, y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
       const tex = new THREE.CanvasTexture(canvas);
-      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.55), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
-      mesh.rotation.x = -Math.PI / 2; return mesh;
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
     }
 
-    function createModernPiece(type, color) {
+    function createClassicWoodPiece(type, color) {
       const isWhite = color === 'w';
       const mat = new THREE.MeshStandardMaterial({
-        color: isWhite ? 0xf5e6c8 : 0x6b7280, // Oqlar: Qaymoqrang, Qoralar: Kulrang
-        roughness: isWhite ? 0.14 : 0.22,
-        metalness: isWhite ? 0.08 : 0.38
+        map: isWhite ? lightPieceTex : darkPieceTex,
+        color: isWhite ? 0xf5deb3 : 0x8b3a24,
+        roughness: isWhite ? 0.24 : 0.18,
+        metalness: 0.06
+      });
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: isWhite ? 0x6b2f1c : 0xe8c696,
+        roughness: 0.28, metalness: 0.08
       });
 
       const group = new THREE.Group();
-      const lathe = (pts, seg = 16) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
-
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.12, 16), mat);
-      base.position.y = 0.06; group.add(base);
+      const lathe = (pts, seg = 36) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
 
       if (type === 'p') {
-        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.24, 0.46, 16), mat);
-        stem.position.y = 0.35; group.add(stem);
-        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.165, 24, 24), mat);
-        orb.position.y = 0.72; group.add(orb);
+        group.add(new THREE.Mesh(lathe([[0,0],[0.38,0],[0.38,0.06],[0.34,0.12],[0.27,0.18],[0.29,0.24],[0.2,0.34],[0.16,0.48],[0.24,0.54],[0.19,0.6],[0,0.6]]), mat));
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 28, 28), mat);
+        head.position.y = 0.75; group.add(head);
       } else if (type === 'r') {
-        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.68, 12), mat);
-        tower.position.y = 0.46; group.add(tower);
-        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.16, 12), mat);
-        cap.position.y = 0.86; group.add(cap);
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 10, 12), mat);
-        ring.rotation.x = Math.PI / 2; ring.position.y = 0.96; group.add(ring);
+        group.add(new THREE.Mesh(lathe([[0,0],[0.4,0],[0.4,0.07],[0.35,0.14],[0.29,0.22],[0.24,0.62],[0.33,0.72],[0.33,0.88],[0.22,0.88],[0.22,0.72],[0,0.72]]), mat));
+        for (let i = 0; i < 6; i++) {
+          const b = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.14, 0.11), i % 2 === 0 ? mat : accentMat);
+          const a = (i / 6) * Math.PI * 2;
+          b.position.set(Math.cos(a) * 0.26, 0.92, Math.sin(a) * 0.26);
+          b.rotation.y = -a + Math.PI / 2;
+          group.add(b);
+        }
       } else if (type === 'n') {
-        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 0.3), mat);
-        neck.position.set(0, 0.42, 0.04); neck.rotation.x = 0.28; group.add(neck);
-        const head = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.44, 8), mat);
-        head.position.set(0, 0.8, -0.14); head.rotation.x = -Math.PI / 2.6; group.add(head);
+        group.add(new THREE.Mesh(lathe([[0,0],[0.4,0],[0.4,0.07],[0.34,0.15],[0.26,0.26],[0.22,0.34],[0,0.34]]), mat));
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 0.48, 24), mat);
+        neck.position.set(0, 0.56, 0.03); neck.rotation.x = 0.3; group.add(neck);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.44), mat);
+        head.position.set(0, 0.84, -0.12); head.rotation.x = 0.38; group.add(head);
+        const mane = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.14), accentMat);
+        mane.position.set(0, 0.72, 0.15); mane.rotation.x = 0.25; group.add(mane);
       } else if (type === 'b') {
-        const body = new THREE.Mesh(lathe([[0,0.12],[0.24,0.12],[0.15,0.68],[0.23,0.82],[0.12,1.02],[0,1.08]], 20), mat);
-        group.add(body);
-        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), mat);
-        gem.position.y = 1.15; group.add(gem);
+        group.add(new THREE.Mesh(lathe([[0,0],[0.39,0],[0.39,0.07],[0.34,0.14],[0.27,0.24],[0.18,0.68],[0.26,0.78],[0.2,0.96],[0.1,1.12],[0,1.14]]), mat));
+        const slash = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.22), accentMat);
+        slash.position.set(0, 0.94, 0); slash.rotation.z = 0.5; group.add(slash);
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.065, 20, 20), mat);
+        tip.position.y = 1.18; group.add(tip);
       } else if (type === 'q') {
-        const body = new THREE.Mesh(lathe([[0,0.12],[0.28,0.12],[0.16,0.78],[0.3,0.96],[0.18,1.16],[0,1.2]], 20), mat);
-        group.add(body);
-        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 12, 24), mat);
-        halo.rotation.x = Math.PI / 2; halo.position.y = 1.18; group.add(halo);
-        const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), mat);
-        diamond.position.y = 1.32; group.add(diamond);
+        group.add(new THREE.Mesh(lathe([[0,0],[0.41,0],[0.41,0.08],[0.35,0.16],[0.28,0.26],[0.19,0.76],[0.3,0.92],[0.25,1.02],[0.2,1.1],[0,1.1]]), mat));
+        // Rasmdagi kabi 8 tishli toj
+        for (let i = 0; i < 8; i++) {
+          const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.16, 8), accentMat);
+          const a = (i / 8) * Math.PI * 2;
+          tooth.position.set(Math.cos(a) * 0.23, 1.14, Math.sin(a) * 0.23);
+          group.add(tooth);
+        }
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(0.11, 20, 20), mat);
+        crown.position.y = 1.16; group.add(crown);
       } else if (type === 'k') {
-        const body = new THREE.Mesh(lathe([[0,0.12],[0.3,0.12],[0.17,0.86],[0.31,1.06],[0.2,1.24],[0,1.28]], 20), mat);
-        group.add(body);
-        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.07), mat); vBar.position.y = 1.44; group.add(vBar);
-        const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.07), mat); hBar.position.y = 1.48; group.add(hBar);
+        group.add(new THREE.Mesh(lathe([[0,0],[0.42,0],[0.42,0.08],[0.36,0.16],[0.29,0.28],[0.2,0.84],[0.32,1.02],[0.25,1.18],[0.15,1.26],[0,1.26]]), mat));
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 12, 24), accentMat);
+        collar.rotation.x = Math.PI / 2; collar.position.y = 1.04; group.add(collar);
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.08), accentMat); vBar.position.y = 1.38; group.add(vBar);
+        const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.08), accentMat); hBar.position.y = 1.41; group.add(hBar);
       }
 
       group.children.forEach(c => { c.castShadow = true; c.receiveShadow = true; });
@@ -844,12 +808,17 @@
       const container = document.getElementById('board-3d-container');
       const w = container.clientWidth || 360, h = container.clientHeight || 360;
 
-      scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-      camera.position.set(0, 8.6, 9.0);
+      lightWoodTex  = createWoodTexture('#f3e5c8', '#d4b483', 0.16);
+      darkWoodTex   = createWoodTexture('#9c4e32', '#5c2614', 0.28);
+      lightPieceTex = createWoodTexture('#ecd2a4', '#c9a063', 0.2);
+      darkPieceTex  = createWoodTexture('#6b281a', '#2e0e08', 0.35);
 
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-      renderer.setClearColor(0x000000, 0);
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+      camera.position.set(0, 9.6, 5.2);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setClearColor(0x0a1418, 1);
       renderer.setSize(w, h);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
@@ -858,13 +827,13 @@
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true; controls.dampingFactor = 0.08;
-      controls.maxPolarAngle = Math.PI / 2.04; controls.minDistance = 5; controls.maxDistance = 18;
+      controls.maxPolarAngle = Math.PI / 2.06; controls.minDistance = 5; controls.maxDistance = 18;
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-      const dir = new THREE.DirectionalLight(0xffffff, 1.15);
-      dir.position.set(6, 13, 8); dir.castShadow = true; dir.shadow.mapSize.set(1024, 1024); scene.add(dir);
-      const rim = new THREE.DirectionalLight(0xfef3c7, 0.45);
-      rim.position.set(-7, 6, -8); scene.add(rim);
+      scene.add(new THREE.AmbientLight(0xfff5e6, 0.72));
+      const dir = new THREE.DirectionalLight(0xffffff, 1.05);
+      dir.position.set(6, 14, 7); dir.castShadow = true; dir.shadow.mapSize.set(1024, 1024); scene.add(dir);
+      const fill = new THREE.DirectionalLight(0xfde68a, 0.32);
+      fill.position.set(-7, 6, -6); scene.add(fill);
 
       boardGroup = new THREE.Group(); piecesGroup = new THREE.Group(); markersGroup = new THREE.Group();
       scene.add(boardGroup); scene.add(piecesGroup); scene.add(markersGroup);
@@ -873,17 +842,17 @@
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         const isLight = (r + c) % 2 === 1;
         const mesh = new THREE.Mesh(
-          new THREE.BoxGeometry(SQ_SIZE, 0.18, SQ_SIZE),
-          new THREE.MeshStandardMaterial({ color: isLight ? LIGHT_SQ_3D : DARK_SQ_3D, roughness: 0.28, metalness: 0.12 })
+          new THREE.BoxGeometry(SQ_SIZE, 0.16, SQ_SIZE),
+          new THREE.MeshStandardMaterial({
+            map: isLight ? lightWoodTex : darkWoodTex,
+            color: 0xffffff,
+            roughness: 0.42,
+            metalness: 0.04
+          })
         );
-        mesh.position.set((c - 3.5) * SQ_SIZE, -0.09, (3.5 - r) * SQ_SIZE);
+        mesh.position.set((c - 3.5) * SQ_SIZE, -0.08, (3.5 - r) * SQ_SIZE);
         mesh.receiveShadow = true; mesh.userData = { sq: 'abcdefgh'[c] + (r + 1), isLight };
         boardGroup.add(mesh); squareMeshes.push(mesh);
-      }
-
-      for (let i = 0; i < 8; i++) {
-        const fl = makeLabelSprite('ABCDEFGH'[i]); fl.position.set((i - 3.5) * SQ_SIZE, 0.01, 4.35); boardGroup.add(fl);
-        const rk = makeLabelSprite(String(i + 1)); rk.position.set(-4.35, 0.01, (3.5 - i) * SQ_SIZE); boardGroup.add(rk);
       }
 
       raycaster = new THREE.Raycaster(); pointer = new THREE.Vector2();
@@ -909,16 +878,21 @@
       while (piecesGroup.children.length) piecesGroup.remove(piecesGroup.children[0]);
       while (markersGroup.children.length) markersGroup.remove(markersGroup.children[0]);
       const valid = selectedSquare ? game.moves({ square: selectedSquare, verbose: true }) : [];
-      squareMeshes.forEach(m => { m.material.color.setHex(m.userData.sq === selectedSquare ? 0xfacc15 : (m.userData.isLight ? LIGHT_SQ_3D : DARK_SQ_3D)); });
+      squareMeshes.forEach(m => {
+        m.material.color.setHex(m.userData.sq === selectedSquare ? 0xfacc15 : 0xffffff);
+      });
       valid.forEach(mv => {
         const c = 'abcdefgh'.indexOf(mv.to[0]), r = parseInt(mv.to[1], 10) - 1;
-        const dot = new THREE.Mesh(new THREE.CylinderGeometry(mv.captured ? 0.38 : 0.16, mv.captured ? 0.38 : 0.16, 0.04, 24), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.85 }));
+        const dot = new THREE.Mesh(
+          new THREE.CylinderGeometry(mv.captured ? 0.38 : 0.16, mv.captured ? 0.38 : 0.16, 0.04, 24),
+          new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.78 })
+        );
         dot.position.set((c - 3.5) * SQ_SIZE, 0.03, (3.5 - r) * SQ_SIZE); markersGroup.add(dot);
       });
       const b = game.board();
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         const p = b[7 - r][c]; if (!p) continue;
-        const mesh = createModernPiece(p.type, p.color);
+        const mesh = createClassicWoodPiece(p.type, p.color);
         mesh.position.set((c - 3.5) * SQ_SIZE, 0, (3.5 - r) * SQ_SIZE);
         piecesGroup.add(mesh);
       }
@@ -966,7 +940,7 @@
     }
     function setPieceStyle(s) {
       pieceStyle = s; localStorage.setItem('chess_piece_style', s);
-      ['cburnett', 'maestro', 'merida'].forEach(k => document.getElementById(`ps-${k}`).classList.toggle('active', k === s));
+      ['cburnett', 'maestro', 'staunty'].forEach(k => document.getElementById(`ps-${k}`).classList.toggle('active', k === s));
       renderBoard(); if (is3D) sync3DBoard();
     }
 
@@ -1020,8 +994,7 @@
           if (!notifiedJoin) { notifiedJoin = true; showToast(`${opp.name || T().player} ✓`, 'text-emerald-400'); }
         }
         if (d.leftBy && d.leftBy !== myUserId) {
-          showToast(`${T().exit}!`, 'text-rose-400');
-          showResultModal(true, '+20');
+          showToast(`${T().exit}!`, 'text-rose-400'); showResultModal(true, '+20');
           stats.wins++; stats.rating += 20; saveStats(); exitOnlineSilent(); return;
         }
         if (d.fen && d.fen !== game.fen()) game.load(d.fen);
@@ -1029,9 +1002,7 @@
         if (d.reaction && d.reaction.ts > lastTs) { lastTs = d.reaction.ts; if (d.reaction.from !== myUserId) showFloatingReaction(d.reaction.emoji); }
         const cm = document.getElementById('chat-messages'); cm.innerHTML = '';
         if (d.chat) Object.values(d.chat).slice(-12).forEach(m => {
-          const p = document.createElement('p');
-          p.innerHTML = `<b class="text-emerald-400">${m.name}:</b> ${m.text}`;
-          cm.appendChild(p);
+          const p = document.createElement('p'); p.innerHTML = `<b class="text-emerald-400">${m.name}:</b> ${m.text}`; cm.appendChild(p);
         });
         renderBoard(); checkGameOver();
       });
@@ -1056,8 +1027,7 @@
     }
 
     function showResultModal(won, sub) {
-      const title = document.getElementById('win-title');
-      const emoji = document.getElementById('win-emoji');
+      const title = document.getElementById('win-title'), emoji = document.getElementById('win-emoji');
       if (won === true) { emoji.textContent = '🏆'; title.textContent = T().wonTitle; title.className = 'text-2xl font-black tracking-wide text-emerald-400'; launchConfetti(); }
       else if (won === false) { emoji.textContent = '😔'; title.textContent = T().lostTitle; title.className = 'text-2xl font-black tracking-wide text-rose-400'; }
       else { emoji.textContent = '🤝'; title.textContent = T().drawTitle; title.className = 'text-2xl font-black tracking-wide text-amber-400'; }
@@ -1094,8 +1064,7 @@
         if (p) {
           const img = document.createElement('img');
           img.src = `https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/${pieceStyle}/${pieceMap[p.color + p.type]}.svg`;
-          img.className = 'piece-img';
-          div.appendChild(img);
+          img.className = 'piece-img'; div.appendChild(img);
         }
         div.onclick = () => onSquareClick(sq);
         el.appendChild(div);
@@ -1113,10 +1082,7 @@
         if (mv) {
           lastMove = { from: mv.from, to: mv.to }; selectedSquare = null;
           if (isOnline && roomRef) roomRef.update({ fen: game.fen(), lastMove, status: game.game_over() ? 'ended' : 'playing' });
-          else {
-            renderBoard(); checkGameOver();
-            if (!game.game_over()) setTimeout(makeAIMove, 80);
-          }
+          else { renderBoard(); checkGameOver(); if (!game.game_over()) setTimeout(makeAIMove, 80); }
           return;
         }
       }
@@ -1137,8 +1103,7 @@
     }
     function updateStatus() {
       if (game.game_over()) return;
-      const w = game.turn() === 'w';
-      const t = T();
+      const w = game.turn() === 'w'; const t = T();
       document.getElementById('game-status').textContent = isOnline ? (game.turn() === myColor ? t.yourTurn : t.oppTurn) : (w ? t.yourTurn : t.aiThink);
       document.getElementById('turn-badge').textContent = w ? t.white : t.black;
     }
@@ -1148,7 +1113,7 @@
     function restartCurrentGame() { game.reset(); selectedSquare = null; lastMove = null; gameOverShown = false; if (isOnline && roomRef) roomRef.update({ fen: game.fen(), lastMove: null, status: 'playing', leftBy: null }); renderBoard(); }
 
     applyPreset(localStorage.getItem('chess_preset') || 'emerald');
-    setPieceStyle(pieceStyle === 'goodevil' ? 'merida' : pieceStyle);
+    setPieceStyle(pieceStyle === 'merida' ? 'staunty' : pieceStyle);
     applyTranslations();
     renderStats();
     renderBoard();
