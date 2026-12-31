@@ -106,9 +106,11 @@
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn svg { width: 20px; height: 20px; }
 
-    .preset-card { border-radius: 14px; padding: 9px; background: rgba(255,255,255,0.04); border: 2px solid var(--border); text-align: left; }
+    .preset-card { border-radius: 14px; padding: 9px; background: rgba(255,255,255,0.04); border: 2px solid var(--border); text-align: left; transition: all 0.18s ease; }
     .preset-card.active { border-color: var(--accent); background: var(--accent-soft); }
-    .preset-board { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); height: 36px; border-radius: 7px; overflow: hidden; margin-bottom: 6px; }
+    .preset-board { display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(2, 1fr); height: 32px; border-radius: 7px; overflow: hidden; margin-bottom: 6px; }
+    .piece-swatch-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
+    .piece-swatch { width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,0.28); }
 
     .piece-pick { height: 56px; border-radius: 14px; border: 2px solid var(--border); background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.2s ease; }
     .piece-pick.active { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.04); }
@@ -322,8 +324,9 @@
         <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-sky-400" id="stat-friendly">0</p><p id="txt-stat-friends" class="text-[10px] text-[var(--text-muted)]">Do‘stlar</p></div>
       </div>
 
+      <!-- 2D Dizayn -->
       <div class="glass rounded-2xl p-4 space-y-3.5">
-        <h3 id="txt-design" class="font-bold text-sm">Dizayn</h3>
+        <h3 id="txt-design" class="font-bold text-sm">Dizayn (2D)</h3>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="applyPreset('emerald')" id="preset-emerald" class="preset-card"><div class="preset-board"><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span></div><p class="text-[11px] font-bold">Emerald Obsidian</p></button>
           <button onclick="applyPreset('walnut')" id="preset-walnut" class="preset-card"><div class="preset-board"><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span></div><p class="text-[11px] font-bold">Royal Walnut</p></button>
@@ -331,11 +334,59 @@
           <button onclick="applyPreset('crimson')" id="preset-crimson" class="preset-card"><div class="preset-board"><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span></div><p class="text-[11px] font-bold">Crimson Carbon</p></button>
         </div>
         <div>
-          <p id="txt-pieces" class="text-xs font-bold mb-2">Donalar</p>
+          <p id="txt-pieces" class="text-xs font-bold mb-2">Donalar (2D)</p>
           <div class="grid grid-cols-3 gap-2">
             <button onclick="setPieceStyle('cburnett')" id="ps-cburnett" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/wN.svg" alt=""></button>
             <button onclick="setPieceStyle('maestro')" id="ps-maestro" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/maestro/wN.svg" alt=""></button>
             <button onclick="setPieceStyle('staunty')" id="ps-staunty" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/staunty/wN.svg" alt=""></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D Dizayn (Doska va donalar alohida) -->
+      <div class="glass rounded-2xl p-4 space-y-3.5 border border-amber-500/20">
+        <h3 id="txt-design-3d" class="font-bold text-sm">Dizayn (3D)</h3>
+        <div>
+          <p id="txt-3d-board" class="text-xs font-bold mb-2 text-[var(--text-muted)]">3D Doska ranglari</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="apply3DBoardTheme('carrot')" id="b3d-carrot" class="preset-card">
+              <div class="preset-board"><span style="background:#f3c694"></span><span style="background:#c4621d"></span><span style="background:#f3c694"></span><span style="background:#c4621d"></span><span style="background:#c4621d"></span><span style="background:#f3c694"></span><span style="background:#c4621d"></span><span style="background:#f3c694"></span></div>
+              <p class="text-[11px] font-bold" id="txt-b3d-carrot">Sabzirang</p>
+            </button>
+            <button onclick="apply3DBoardTheme('cream')" id="b3d-cream" class="preset-card">
+              <div class="preset-board"><span style="background:#f5e8c7"></span><span style="background:#c4a26e"></span><span style="background:#f5e8c7"></span><span style="background:#c4a26e"></span><span style="background:#c4a26e"></span><span style="background:#f5e8c7"></span><span style="background:#c4a26e"></span><span style="background:#f5e8c7"></span></div>
+              <p class="text-[11px] font-bold" id="txt-b3d-cream">Qaymoqrang</p>
+            </button>
+            <button onclick="apply3DBoardTheme('emerald')" id="b3d-emerald" class="preset-card">
+              <div class="preset-board"><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span></div>
+              <p class="text-[11px] font-bold" id="txt-b3d-emerald">Zumrad</p>
+            </button>
+            <button onclick="apply3DBoardTheme('marble')" id="b3d-marble" class="preset-card">
+              <div class="preset-board"><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span></div>
+              <p class="text-[11px] font-bold" id="txt-b3d-marble">Marmar</p>
+            </button>
+          </div>
+        </div>
+
+        <div>
+          <p id="txt-3d-pieces" class="text-xs font-bold mb-2 text-[var(--text-muted)]">3D Donalar ranglari</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="apply3DPieceTheme('wood')" id="p3d-wood" class="preset-card">
+              <div class="piece-swatch-row"><span class="piece-swatch" style="background:#f2dfc0"></span><span class="piece-swatch" style="background:#6b281a"></span></div>
+              <p class="text-[11px] font-bold" id="txt-p3d-wood">Klassik yog‘och</p>
+            </button>
+            <button onclick="apply3DPieceTheme('bw')" id="p3d-bw" class="preset-card">
+              <div class="piece-swatch-row"><span class="piece-swatch" style="background:#f8fafc"></span><span class="piece-swatch" style="background:#1e293b"></span></div>
+              <p class="text-[11px] font-bold" id="txt-p3d-bw">Oq / Qora</p>
+            </button>
+            <button onclick="apply3DPieceTheme('metal')" id="p3d-metal" class="preset-card">
+              <div class="piece-swatch-row"><span class="piece-swatch" style="background:#e5e7eb"></span><span class="piece-swatch" style="background:#d97706"></span></div>
+              <p class="text-[11px] font-bold" id="txt-p3d-metal">Kumush / Oltin</p>
+            </button>
+            <button onclick="apply3DPieceTheme('emerald')" id="p3d-emerald" class="preset-card">
+              <div class="piece-swatch-row"><span class="piece-swatch" style="background:#f0fdf4"></span><span class="piece-swatch" style="background:#047857"></span></div>
+              <p class="text-[11px] font-bold" id="txt-p3d-emerald">Oq / Zumrad</p>
+            </button>
           </div>
         </div>
       </div>
@@ -394,7 +445,11 @@
         createRoom: '+ YANGI XONA YARATISH', yourCode: 'Sizning kodingiz:', copy: 'Nusxa', share: 'Yuborish',
         joinPh: 'Kod (masalan: SHX-123)', join: 'Kirish',
         rating: 'Reyting', wins: 'G‘alaba', losses: 'Mag‘lub', draws: 'Durang', friends: 'Do‘stlar',
-        design: 'Dizayn', pieces: 'Donalar', myFriends: 'Mening do‘stlarim',
+        design: 'Dizayn (2D)', pieces: 'Donalar (2D)', design3d: 'Dizayn (3D)',
+        board3d: '3D Doska ranglari', pieces3d: '3D Donalar ranglari',
+        b3dCarrot: 'Sabzirang', b3dCream: 'Qaymoqrang', b3dEmerald: 'Zumrad', b3dMarble: 'Marmar',
+        p3dWood: 'Klassik yog‘och', p3dBw: 'Oq / Qora', p3dMetal: 'Kumush / Oltin', p3dEmerald: 'Oq / Zumrad',
+        myFriends: 'Mening do‘stlarim',
         noFriends: 'Hozircha do‘stlar yo‘q. Onlayn o‘yinda 🤝+ bosing!',
         adminTitle: 'ADMIN BOSHQARUV', adminTotal: 'Jami:', block: 'Blok', unblock: 'Ochish', kick: 'Chiqar',
         blockedTitle: 'Kirish bloklangan', blockedDesc: 'Siz admin tomonidan bloklangansiz.',
@@ -412,7 +467,11 @@
         createRoom: '+ СОЗДАТЬ КОМНАТУ', yourCode: 'Ваш код:', copy: 'Копия', share: 'Поделиться',
         joinPh: 'Код (напр: SHX-123)', join: 'Войти',
         rating: 'Рейтинг', wins: 'Победы', losses: 'Пораж.', draws: 'Ничьи', friends: 'Друзья',
-        design: 'Дизайн', pieces: 'Фигуры', myFriends: 'Мои друзья',
+        design: 'Дизайн (2D)', pieces: 'Фигуры (2D)', design3d: 'Дизайн (3D)',
+        board3d: 'Цвета 3D доски', pieces3d: 'Цвета 3D фигур',
+        b3dCarrot: 'Оранжевый', b3dCream: 'Кремовый', b3dEmerald: 'Изумруд', b3dMarble: 'Мрамор',
+        p3dWood: 'Классик дерево', p3dBw: 'Белые / Чёрные', p3dMetal: 'Серебро / Золото', p3dEmerald: 'Белые / Изумруд',
+        myFriends: 'Мои друзья',
         noFriends: 'Пока нет друзей. Нажмите 🤝+ в онлайн-игре!',
         adminTitle: 'АДМИН ПАНЕЛЬ', adminTotal: 'Всего:', block: 'Блок', unblock: 'Разбл.', kick: 'Убрать',
         blockedTitle: 'Доступ запрещён', blockedDesc: 'Вы заблокированы администратором.',
@@ -430,7 +489,11 @@
         createRoom: '+ CREATE ROOM', yourCode: 'Your code:', copy: 'Copy', share: 'Share',
         joinPh: 'Code (e.g. SHX-123)', join: 'Join',
         rating: 'Rating', wins: 'Wins', losses: 'Losses', draws: 'Draws', friends: 'Friends',
-        design: 'Design', pieces: 'Pieces', myFriends: 'My Friends',
+        design: 'Design (2D)', pieces: 'Pieces (2D)', design3d: 'Design (3D)',
+        board3d: '3D Board Colors', pieces3d: '3D Piece Colors',
+        b3dCarrot: 'Orange', b3dCream: 'Cream', b3dEmerald: 'Emerald', b3dMarble: 'Marble',
+        p3dWood: 'Classic Wood', p3dBw: 'White / Black', p3dMetal: 'Silver / Gold', p3dEmerald: 'White / Emerald',
+        myFriends: 'My Friends',
         noFriends: 'No friends yet. Tap 🤝+ in online mode!',
         adminTitle: 'ADMIN PANEL', adminTotal: 'Total:', block: 'Block', unblock: 'Unblock', kick: 'Kick',
         blockedTitle: 'Access Blocked', blockedDesc: 'You have been blocked by admin.',
@@ -486,6 +549,8 @@
     let myFriends = JSON.parse(localStorage.getItem('chess_friends') || '[]');
     let currentLang = localStorage.getItem('chess_lang') || 'uz';
     let pieceStyle = localStorage.getItem('chess_piece_style') || 'cburnett';
+    let board3DTheme = localStorage.getItem('chess_3d_board') || 'carrot';
+    let piece3DTheme = localStorage.getItem('chess_3d_piece') || 'wood';
     let difficulty = 2, isFlipped = false, is3D = false, isOnline = false, myColor = 'w';
     let selectedSquare = null, lastMove = null, roomRef = null, gameOverShown = false;
     const game = new Chess();
@@ -519,6 +584,17 @@
       document.getElementById('txt-stat-friends').textContent = t.friends;
       document.getElementById('txt-design').textContent = t.design;
       document.getElementById('txt-pieces').textContent = t.pieces;
+      document.getElementById('txt-design-3d').textContent = t.design3d;
+      document.getElementById('txt-3d-board').textContent = t.board3d;
+      document.getElementById('txt-3d-pieces').textContent = t.pieces3d;
+      document.getElementById('txt-b3d-carrot').textContent = t.b3dCarrot;
+      document.getElementById('txt-b3d-cream').textContent = t.b3dCream;
+      document.getElementById('txt-b3d-emerald').textContent = t.b3dEmerald;
+      document.getElementById('txt-b3d-marble').textContent = t.b3dMarble;
+      document.getElementById('txt-p3d-wood').textContent = t.p3dWood;
+      document.getElementById('txt-p3d-bw').textContent = t.p3dBw;
+      document.getElementById('txt-p3d-metal').textContent = t.p3dMetal;
+      document.getElementById('txt-p3d-emerald').textContent = t.p3dEmerald;
       document.getElementById('txt-my-friends').textContent = t.myFriends;
       document.getElementById('txt-admin-title').textContent = t.adminTitle;
       document.getElementById('txt-admin-total').textContent = t.adminTotal;
@@ -638,6 +714,21 @@
       arctic:  { accent: '#3b82f6', soft: 'rgba(59,130,246,0.18)', light: '#e2e8f0', dark: '#334155', edge: '#1e293b' },
       crimson: { accent: '#ef4444', soft: 'rgba(239,68,68,0.18)',  light: '#e5e5e5', dark: '#7f1d1d', edge: '#450a0a' }
     };
+
+    const board3DThemes = {
+      carrot:  { l1: '#f3c694', l2: '#e0a467', d1: '#c4621d', d2: '#93410d', c1: 0.14, c2: 0.20 },
+      cream:   { l1: '#f5e8c7', l2: '#dfc896', d1: '#c4a26e', d2: '#9c7844', c1: 0.12, c2: 0.18 },
+      emerald: { l1: '#d7e5de', l2: '#b2cec0', d1: '#155e50', d2: '#0d3f35', c1: 0.10, c2: 0.16 },
+      marble:  { l1: '#e2e8f0', l2: '#cbd5e1', d1: '#334155', d2: '#1e293b', c1: 0.08, c2: 0.14 }
+    };
+
+    const piece3DThemes = {
+      wood:    { wl: '#f2dfc0', wg: '#cfb07a', wc: 0xf7e7c8, wa: 0x9c6239, bl: '#6b281a', bg: '#3a1109', bc: 0x6b2f1c, ba: 0xf2dfc0, metal: 0.04 },
+      bw:      { wl: '#f8fafc', wg: '#e2e8f0', wc: 0xffffff, wa: 0x64748b, bl: '#1e293b', bg: '#0f172a', bc: 0x1e293b, ba: 0x94a3b8, metal: 0.08 },
+      metal:   { wl: '#e5e7eb', wg: '#9ca3af', wc: 0xf3f4f6, wa: 0x6b7280, bl: '#d97706', bg: '#92400e', bc: 0xf59e0b, ba: 0xfde68a, metal: 0.55 },
+      emerald: { wl: '#f0fdf4', wg: '#bbf7d0', wc: 0xf8fafc, wa: 0x059669, bl: '#047857', bg: '#064e3b', bc: 0x059669, ba: 0xd1fae5, metal: 0.10 }
+    };
+
     const pieceMap = { wp:'wP', wn:'wN', wb:'wB', wr:'wR', wq:'wQ', wk:'wK', bp:'bP', bn:'bN', bb:'bB', br:'bR', bq:'bQ', bk:'bK' };
 
     /* ==================== KUCHLI AI (MINIMAX + ALPHA-BETA) ==================== */
@@ -710,7 +801,7 @@
       renderBoard(); checkGameOver();
     }
 
-    /* ==================== 3D: HDR ULTRA REALISTIC (OCH & TO‘Q SABZIRANG) ==================== */
+    /* ==================== 3D: HDR ULTRA REALISTIC ==================== */
     let threeInited = false, scene, camera, renderer, controls, raycaster, pointer;
     let boardGroup, piecesGroup, markersGroup, squareMeshes = [];
     let lightSqTex, darkSqTex, lightPieceTex, darkPieceTex;
@@ -737,6 +828,22 @@
       return tex;
     }
 
+    function rebuild3DTextures() {
+      const bt = board3DThemes[board3DTheme] || board3DThemes.carrot;
+      const pt = piece3DThemes[piece3DTheme] || piece3DThemes.wood;
+      lightSqTex    = createWoodTexture(bt.l1, bt.l2, bt.c1);
+      darkSqTex     = createWoodTexture(bt.d1, bt.d2, bt.c2);
+      lightPieceTex = createWoodTexture(pt.wl, pt.wg, 0.14);
+      darkPieceTex  = createWoodTexture(pt.bl, pt.bg, 0.24);
+      if (threeInited) {
+        squareMeshes.forEach(m => {
+          m.material.map = m.userData.isLight ? lightSqTex : darkSqTex;
+          m.material.needsUpdate = true;
+        });
+        sync3DBoard();
+      }
+    }
+
     function makeLabelSprite(text) {
       const canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 64;
       const ctx = canvas.getContext('2d');
@@ -752,19 +859,20 @@
     }
 
     function createRealisticPiece(type, color) {
+      const pt = piece3DThemes[piece3DTheme] || piece3DThemes.wood;
       const isWhite = color === 'w';
       const mat = new THREE.MeshPhysicalMaterial({
         map: isWhite ? lightPieceTex : darkPieceTex,
-        color: isWhite ? 0xf7e7c8 : 0x6b2f1c,
+        color: isWhite ? pt.wc : pt.bc,
         roughness: isWhite ? 0.16 : 0.14,
-        metalness: 0.04,
+        metalness: pt.metal,
         clearcoat: 0.9,
         clearcoatRoughness: 0.1
       });
       const accentMat = new THREE.MeshPhysicalMaterial({
-        color: isWhite ? 0x9c6239 : 0xf2dfc0,
+        color: isWhite ? pt.wa : pt.ba,
         roughness: 0.22,
-        metalness: 0.08,
+        metalness: Math.min(0.8, pt.metal + 0.08),
         clearcoat: 0.75,
         clearcoatRoughness: 0.16
       });
@@ -819,7 +927,7 @@
 
       group.children.forEach(c => { c.castShadow = true; c.receiveShadow = true; });
       if (type === 'n' && color === 'b') group.rotation.y = Math.PI;
-      group.scale.set(0.68, 0.68, 0.68); // Ixcham, kichikroq donalar
+      group.scale.set(0.68, 0.68, 0.68);
       return group;
     }
 
@@ -828,11 +936,7 @@
       const container = document.getElementById('board-3d-container');
       const w = container.clientWidth || 360, h = container.clientHeight || 360;
 
-      // Ochroq sabzirang va to‘q sabzirang (yog‘och tekstura bilan)
-      lightSqTex    = createWoodTexture('#f3c694', '#e0a467', 0.14);
-      darkSqTex     = createWoodTexture('#c4621d', '#93410d', 0.2);
-      lightPieceTex = createWoodTexture('#f2dfc0', '#cfb07a', 0.14);
-      darkPieceTex  = createWoodTexture('#6b281a', '#3a1109', 0.26);
+      rebuild3DTextures();
 
       scene = new THREE.Scene();
       camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
@@ -853,7 +957,6 @@
       controls.enableDamping = true; controls.dampingFactor = 0.08;
       controls.maxPolarAngle = Math.PI / 2.06; controls.minDistance = 5; controls.maxDistance = 18;
 
-      // HDR studiya yoritish
       scene.add(new THREE.HemisphereLight(0xfff7e6, 0x3b2a1e, 0.85));
       const keyLight = new THREE.DirectionalLight(0xfff4df, 1.35);
       keyLight.position.set(6, 14, 7);
@@ -890,7 +993,6 @@
         boardGroup.add(mesh); squareMeshes.push(mesh);
       }
 
-      // Yon tomoniga harf va raqamlar (A-H, 1-8)
       for (let i = 0; i < 8; i++) {
         const fl = makeLabelSprite('ABCDEFGH'[i]);
         fl.position.set((i - 3.5) * SQ_SIZE, 0.01, 4.35);
@@ -955,6 +1057,20 @@
         sync3DBoard();
       }
       ['btn-3d', 'btn-3d-online'].forEach(id => { const b = document.getElementById(id); b.textContent = is3D ? '3D' : '2D'; b.style.color = is3D ? 'var(--accent)' : 'var(--text)'; });
+    }
+
+    function apply3DBoardTheme(name) {
+      board3DTheme = board3DThemes[name] ? name : 'carrot';
+      localStorage.setItem('chess_3d_board', board3DTheme);
+      ['carrot', 'cream', 'emerald', 'marble'].forEach(k => document.getElementById(`b3d-${k}`)?.classList.toggle('active', k === board3DTheme));
+      rebuild3DTextures();
+    }
+
+    function apply3DPieceTheme(name) {
+      piece3DTheme = piece3DThemes[name] ? name : 'wood';
+      localStorage.setItem('chess_3d_piece', piece3DTheme);
+      ['wood', 'bw', 'metal', 'emerald'].forEach(k => document.getElementById(`p3d-${k}`)?.classList.toggle('active', k === piece3DTheme));
+      rebuild3DTextures();
     }
 
     function saveStats() { localStorage.setItem('chess_stats', JSON.stringify(stats)); renderStats(); syncUserToCloud(); }
@@ -1159,6 +1275,8 @@
 
     applyPreset(localStorage.getItem('chess_preset') || 'emerald');
     setPieceStyle(pieceStyle === 'merida' ? 'staunty' : pieceStyle);
+    apply3DBoardTheme(board3DTheme);
+    apply3DPieceTheme(piece3DTheme);
     applyTranslations();
     renderStats();
     renderBoard();
