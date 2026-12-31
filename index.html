@@ -7,7 +7,6 @@
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
-  <!-- Firebase Compat SDK (Realtime Database) -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <style>
@@ -19,9 +18,10 @@
       --border: rgba(255, 255, 255, 0.08);
       --text: #f3f4f6;
       --text-muted: #94a3b8;
-      --board-light: #e2e8f0;
-      --board-dark: #0f766e;
-      --board-border: rgba(16, 185, 129, 0.4);
+      --board-light: #d7e5de;
+      --board-dark: #155e50;
+      --board-edge: #0b2e27;
+      --board-border: rgba(16, 185, 129, 0.38);
     }
 
     body.light-mode {
@@ -40,8 +40,8 @@
       padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
       background:
-        radial-gradient(circle at 90% 0%, var(--accent-soft), transparent 45%),
-        radial-gradient(circle at 0% 40%, rgba(255, 255, 255, 0.03), transparent 40%),
+        radial-gradient(circle at 85% 0%, var(--accent-soft), transparent 45%),
+        radial-gradient(circle at 10% 35%, rgba(255, 255, 255, 0.03), transparent 42%),
         var(--bg);
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
@@ -87,13 +87,13 @@
       background: var(--accent-soft);
     }
 
-    /* 2D & 3D Board Stage */
+    /* Real 2D & 3D Board Stage */
     .board-stage {
-      perspective: 920px;
+      perspective: 950px;
       width: 100%;
       max-width: 392px;
       margin: 0 auto;
-      padding: 6px 0 10px;
+      padding: 10px 0 18px;
     }
 
     .board-wrapper {
@@ -101,19 +101,20 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       border-radius: 16px;
-      overflow: hidden;
       border: 2px solid var(--board-border);
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.48);
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.5s ease;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease;
       transform-style: preserve-3d;
+      background: var(--board-edge);
     }
 
     .board-wrapper.is-3d {
-      transform: rotateX(30deg) scale(0.95);
+      transform: rotateX(34deg) scale(0.94);
       box-shadow:
-        0 6px 0 rgba(0, 0, 0, 0.55),
-        0 14px 0 rgba(0, 0, 0, 0.35),
-        0 34px 55px rgba(0, 0, 0, 0.65);
+        0 4px 0 var(--board-edge),
+        0 9px 0 var(--board-edge),
+        0 14px 0 rgba(0, 0, 0, 0.65),
+        0 38px 60px rgba(0, 0, 0, 0.72);
     }
 
     .chess-board {
@@ -122,6 +123,9 @@
       grid-template-rows: repeat(8, 1fr);
       width: 100%;
       height: 100%;
+      border-radius: 14px;
+      overflow: hidden;
+      transform-style: preserve-3d;
     }
 
     #arrow-layer {
@@ -130,7 +134,9 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      z-index: 5;
+      z-index: 4;
+      border-radius: 14px;
+      overflow: hidden;
     }
 
     .square {
@@ -141,6 +147,7 @@
       justify-content: center;
       cursor: pointer;
       position: relative;
+      transform-style: preserve-3d;
     }
     .square.light { background-color: var(--board-light); }
     .square.dark { background-color: var(--board-dark); }
@@ -148,10 +155,10 @@
 
     .square.valid-dot::after {
       content: "";
-      width: 26%;
-      height: 26%;
-      background: rgba(255, 255, 255, 0.6);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+      width: 24%;
+      height: 24%;
+      background: rgba(255, 255, 255, 0.68);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
       border-radius: 50%;
       position: absolute;
       z-index: 3;
@@ -160,8 +167,8 @@
       content: "";
       width: 82%;
       height: 82%;
-      border: 4px solid rgba(255, 255, 255, 0.88);
-      box-shadow: 0 0 6px rgba(0, 0, 0, 0.45);
+      border: 4px solid rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
       border-radius: 50%;
       position: absolute;
       z-index: 3;
@@ -172,84 +179,81 @@
       height: 86%;
       object-fit: contain;
       pointer-events: none;
-      z-index: 2;
-      transition: transform 0.35s ease, filter 0.35s ease;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+      z-index: 5;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
+      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.38));
     }
+
+    /* Bo'rtib chiqqan 3D donalar */
     .board-wrapper.is-3d .piece-img {
-      transform: rotateX(-28deg) translateY(-10%) scale(1.16);
+      transform: rotateX(-34deg) translateY(-20%) scale(1.26);
       filter:
-        drop-shadow(0 2px 0 rgba(0, 0, 0, 0.55))
-        drop-shadow(0 5px 0 rgba(0, 0, 0, 0.3))
-        drop-shadow(0 12px 7px rgba(0, 0, 0, 0.55));
+        drop-shadow(0 2px 0 rgba(0, 0, 0, 0.65))
+        drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35))
+        drop-shadow(0 16px 8px rgba(0, 0, 0, 0.6));
     }
 
-    .ctrl-btn {
-      padding: 10px 6px;
-      border-radius: 12px;
-      font-size: 12px;
-      font-weight: 600;
-      transition: all 0.15s ease;
-    }
-    .ctrl-btn:active { transform: scale(0.95); }
-
-    .theme-card {
-      padding: 8px;
+    /* Yozuvsiz SVG icon tugmalar */
+    .icon-btn {
+      height: 46px;
       border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, background 0.14s ease;
+    }
+    .icon-btn:active { transform: scale(0.92); }
+    .icon-btn svg { width: 20px; height: 20px; }
+
+    /* Kreativ Preset Kartochkalar */
+    .preset-card {
+      position: relative;
+      border-radius: 18px;
+      padding: 12px;
       background: rgba(255, 255, 255, 0.04);
       border: 2px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s ease;
+      text-align: left;
+      transition: all 0.22s ease;
+      overflow: hidden;
     }
-    .theme-card.active {
+    .preset-card.active {
       border-color: var(--accent);
       background: var(--accent-soft);
-      box-shadow: 0 6px 18px var(--accent-soft);
+      box-shadow: 0 10px 26px var(--accent-soft);
     }
-    .theme-mini {
-      width: 100%;
-      height: 26px;
-      border-radius: 8px;
-      overflow: hidden;
+    .preset-board {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+      height: 46px;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 10px;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
     }
 
-    .accent-card {
-      padding: 9px 10px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 2px solid var(--border);
+    /* Akuratniy emoji popover */
+    .reaction-popover {
+      position: absolute;
+      right: 0;
+      bottom: 54px;
       display: flex;
-      align-items: center;
-      gap: 8px;
-      transition: all 0.2s ease;
-    }
-    .accent-card.active {
-      border-color: var(--accent);
-      background: var(--accent-soft);
-      box-shadow: 0 6px 16px var(--accent-soft);
-    }
-    .accent-orb {
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      flex-shrink: 0;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.35), inset 0 2px 4px rgba(255,255,255,0.35);
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 14px;
+      z-index: 30;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
     }
 
     .floating-reaction {
       position: fixed;
       left: 50%;
-      bottom: 160px;
+      bottom: 165px;
       transform: translateX(-50%);
       font-size: 46px;
       pointer-events: none;
       z-index: 60;
-      animation: floatUp 1.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: floatUp 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
     @keyframes floatUp {
       0% { opacity: 0; transform: translate(-50%, 10px) scale(0.6); }
@@ -283,10 +287,10 @@
 
   <main class="max-w-md mx-auto px-3 pt-3">
 
-    <!-- 1-TAB: O'YIN -->
+    <!-- 1-TAB: SHAXMAT TAXTASI (AI va ONLAYN uchun alohida ko'rinish) -->
     <section id="tab-game" class="space-y-2.5">
-      <!-- AI Daraja + 2D/3D -->
-      <div id="ai-controls" class="glass rounded-2xl p-2 flex items-center gap-2">
+      <!-- AI rejimi boshqaruvi (faqat AI rejimida chiqadi) -->
+      <div id="ai-bar" class="glass rounded-2xl p-2 flex items-center gap-2">
         <div class="segmented flex-1">
           <button onclick="setDifficulty(1)" id="diff-1" class="seg-btn" data-i18n="easy">Oson</button>
           <button onclick="setDifficulty(2)" id="diff-2" class="seg-btn" data-i18n="medium">O‘rtacha</button>
@@ -297,27 +301,32 @@
         <button onclick="toggle3D()" id="btn-3d" class="glass px-3 py-2 rounded-xl text-xs font-bold shrink-0">2D</button>
       </div>
 
-      <!-- Status Bar -->
-      <div class="glass rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
+      <!-- Onlayn rejimi boshqaruvi (faqat Online rejimida chiqadi) -->
+      <div id="online-bar" class="hidden glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent);"></span>
-          <span id="game-status" class="font-semibold">Sizning yurishingiz</span>
-          <span id="mode-badge" class="hidden px-2 py-0.5 rounded text-[10px] font-bold" style="background: var(--accent-soft); color: var(--accent);">ONLINE</span>
+          <span class="font-mono text-xs font-bold tracking-wider" id="online-room-label">SHX-000</span>
         </div>
         <div class="flex items-center gap-2">
-          <span id="room-badge" class="hidden font-mono text-[10px] font-bold text-[var(--text-muted)]"></span>
-          <span id="turn-badge" class="px-2.5 py-0.5 rounded-md font-bold text-[11px]" style="background: var(--accent-soft); color: var(--accent);">Oq</span>
+          <button onclick="toggle3D()" id="btn-3d-online" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold">2D</button>
+          <button onclick="exitOnlineToFriends()" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-400" data-i18n="exit">Chiqish</button>
         </div>
       </div>
 
-      <!-- Board -->
+      <!-- Status -->
+      <div class="glass rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
+        <span id="game-status" class="font-semibold">Sizning yurishingiz</span>
+        <span id="turn-badge" class="px-2.5 py-0.5 rounded-md font-bold text-[11px]" style="background: var(--accent-soft); color: var(--accent);">Oq</span>
+      </div>
+
+      <!-- Doska -->
       <div class="board-stage">
         <div id="board-wrapper" class="board-wrapper">
           <div id="board" class="chess-board"></div>
           <svg id="arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="none">
             <defs>
               <marker id="white-arrowhead" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
-                <polygon points="0 0, 6 3, 0 6" fill="rgba(255,255,255,0.94)" />
+                <polygon points="0 0, 6 3, 0 6" fill="rgba(255,255,255,0.95)" />
               </marker>
             </defs>
             <g id="arrow-group"></g>
@@ -325,40 +334,53 @@
         </div>
       </div>
 
-      <!-- Reaksiyalar (Faqat Online rejimda) -->
-      <div id="online-reactions" class="hidden glass rounded-xl px-2 py-1.5 flex items-center justify-around">
-        <button onclick="sendReaction('👏')" class="text-lg px-2 py-0.5 rounded-lg hover:bg-white/10 active:scale-125 transition">👏</button>
-        <button onclick="sendReaction('🔥')" class="text-lg px-2 py-0.5 rounded-lg hover:bg-white/10 active:scale-125 transition">🔥</button>
-        <button onclick="sendReaction('😎')" class="text-lg px-2 py-0.5 rounded-lg hover:bg-white/10 active:scale-125 transition">😎</button>
-        <button onclick="sendReaction('🤔')" class="text-lg px-2 py-0.5 rounded-lg hover:bg-white/10 active:scale-125 transition">🤔</button>
-        <button onclick="sendReaction('😮')" class="text-lg px-2 py-0.5 rounded-lg hover:bg-white/10 active:scale-125 transition">😮</button>
-        <button onclick="sendReaction('🤝')" class="text-lg px-2 py-0.5 rounded-lg hover:bg-white/10 active:scale-125 transition">🤝</button>
-      </div>
+      <!-- Yozuvsiz toza SVG boshqaruv tugmalari + Online uchun ixcham emoji tugmasi -->
+      <div class="relative flex items-center gap-2">
+        <!-- Ortga -->
+        <button onclick="undoMove()" id="btn-undo" title="Ortga" class="glass icon-btn flex-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
+        </button>
+        <!-- Aylantir -->
+        <button onclick="flipBoard()" title="Aylantir" class="glass icon-btn flex-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+        </button>
+        <!-- Taslim bo'lish (bayroq) -->
+        <button onclick="resignGame()" title="Taslim" class="glass icon-btn flex-1 text-rose-400">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
+        </button>
+        <!-- Yangi o'yin (plus/refresh) -->
+        <button onclick="restartCurrentGame()" title="Yangi" class="icon-btn flex-1 text-white" style="background: var(--accent);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        </button>
+        <!-- Faqat Online rejimda: akuratniy emoji tugmasi -->
+        <button onclick="toggleReactionPopover()" id="btn-reaction-toggle" class="hidden glass icon-btn w-12 shrink-0" style="color: var(--accent);">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
+        </button>
 
-      <!-- Boshqaruv Tugmalari -->
-      <div class="grid grid-cols-4 gap-2">
-        <button onclick="undoMove()" id="btn-undo" class="glass ctrl-btn" data-i18n="undo">Ortga</button>
-        <button onclick="flipBoard()" class="glass ctrl-btn" data-i18n="flip">Aylantir</button>
-        <button onclick="resignGame()" class="glass ctrl-btn" data-i18n="resign">Taslim</button>
-        <button onclick="leaveOrNewGame()" class="ctrl-btn text-white" style="background: var(--accent);" data-i18n="new">Yangi</button>
+        <!-- Akuratniy suzuvchi reaksiya paneli -->
+        <div id="reaction-popover" class="hidden glass reaction-popover">
+          <button onclick="sendReaction('👏')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">👏</button>
+          <button onclick="sendReaction('🔥')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">🔥</button>
+          <button onclick="sendReaction('😎')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">😎</button>
+          <button onclick="sendReaction('🤔')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">🤔</button>
+          <button onclick="sendReaction('🤝')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">🤝</button>
+        </div>
       </div>
     </section>
 
-    <!-- 2-TAB: DO'STLAR (REAL FIREBASE MULTIPLAYER) -->
+    <!-- 2-TAB: DO'STLAR BILAN ONLAYN -->
     <section id="tab-friends" class="hidden-tab space-y-3">
       <div class="glass rounded-2xl p-4 space-y-3">
         <div>
-          <h2 class="font-bold text-sm" data-i18n="play_friend">Do‘st bilan o‘ynash</h2>
-          <p class="text-xs text-[var(--text-muted)] mt-0.5" data-i18n="room_desc">Yangi xona yarating va kodni do‘stingizga yuboring.</p>
+          <h2 class="font-bold text-base" data-i18n="play_friend">Do‘st bilan onlayn</h2>
+          <p class="text-xs text-[var(--text-muted)] mt-0.5" data-i18n="room_desc">Xona yarating va kodni do‘stingizga yuboring.</p>
         </div>
-
         <button onclick="createOnlineRoom()" class="w-full py-3 rounded-xl text-xs font-bold text-white transition active:scale-[0.98]" style="background: var(--accent);" data-i18n="create_room">
-          Yangi onlayn xona yaratish
+          Yangi xona yaratish
         </button>
-
         <div id="created-room-box" class="hidden flex items-center justify-between rounded-xl px-3.5 py-2.5" style="background: var(--accent-soft); border: 1px solid var(--accent);">
           <div>
-            <p class="text-[10px] text-[var(--text-muted)]">Xona kodi:</p>
+            <p class="text-[10px] text-[var(--text-muted)]">Kod:</p>
             <p class="font-mono font-bold text-base tracking-widest" style="color: var(--accent);" id="my-room-code">SHX-000</p>
           </div>
           <div class="flex gap-2">
@@ -366,23 +388,75 @@
             <button onclick="shareRoomTelegram()" class="text-xs glass px-3 py-1.5 rounded-lg font-semibold" data-i18n="invite">Yuborish</button>
           </div>
         </div>
-
         <div class="border-t border-[var(--border)] pt-3">
-          <p class="text-[11px] font-semibold text-[var(--text-muted)] mb-2" data-i18n="enter_code">Do‘stingiz bergan kodni kiriting:</p>
           <div class="flex gap-2">
             <input id="join-code" type="text" placeholder="SHX-123" class="flex-1 bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs font-mono uppercase outline-none" />
             <button onclick="joinOnlineRoom()" class="text-white px-5 py-2.5 rounded-xl text-xs font-bold" style="background: var(--accent);" data-i18n="join">Kirish</button>
           </div>
         </div>
       </div>
+    </section>
 
-      <div class="glass rounded-2xl p-4">
-        <p class="text-xs font-bold mb-1" data-i18n="online_note">Real-vaqt ulanish holati</p>
-        <p class="text-xs text-[var(--text-muted)]" id="fb-status">Firebase Realtime Database tayyor.</p>
+    <!-- 3-TAB: DIZAYN STUDIYASI -->
+    <section id="tab-design" class="hidden-tab space-y-3">
+      <div class="glass rounded-2xl p-4 space-y-3.5">
+        <div class="flex items-center justify-between">
+          <h2 class="font-bold text-sm" data-i18n="design_studio">Dizayn studiyasi</h2>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">LIVE</span>
+        </div>
+
+        <!-- 4 ta Kreativ Preset Atmosfera -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <button onclick="applyPreset('emerald')" id="preset-emerald" class="preset-card">
+            <div class="preset-board">
+              <span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span>
+              <span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span>
+            </div>
+            <p class="text-xs font-bold">Emerald Obsidian</p>
+            <p class="text-[10px] text-[var(--text-muted)]">Zumrad & Qora</p>
+          </button>
+
+          <button onclick="applyPreset('walnut')" id="preset-walnut" class="preset-card">
+            <div class="preset-board">
+              <span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span>
+              <span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span>
+            </div>
+            <p class="text-xs font-bold">Royal Walnut</p>
+            <p class="text-[10px] text-[var(--text-muted)]">Yog‘och & Oltin</p>
+          </button>
+
+          <button onclick="applyPreset('arctic')" id="preset-arctic" class="preset-card">
+            <div class="preset-board">
+              <span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span><span style="background:#334155"></span>
+              <span style="background:#334155"></span><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span>
+            </div>
+            <p class="text-xs font-bold">Arctic Slate</p>
+            <p class="text-[10px] text-[var(--text-muted)]">Grafit & Safir</p>
+          </button>
+
+          <button onclick="applyPreset('crimson')" id="preset-crimson" class="preset-card">
+            <div class="preset-board">
+              <span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span>
+              <span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span>
+            </div>
+            <p class="text-xs font-bold">Crimson Carbon</p>
+            <p class="text-[10px] text-[var(--text-muted)]">Karbon & Qizil</p>
+          </button>
+        </div>
+
+        <!-- Donalar uslubi (jonli rasm bilan) -->
+        <div class="pt-1">
+          <p class="text-xs font-bold mb-2" data-i18n="piece_style">Donalar dizayni</p>
+          <div class="segmented">
+            <button onclick="setPieceStyle('cburnett')" id="ps-cburnett" class="seg-btn">Staunton</button>
+            <button onclick="setPieceStyle('merida')" id="ps-merida" class="seg-btn">Merida</button>
+            <button onclick="setPieceStyle('alpha')" id="ps-alpha" class="seg-btn">Alpha</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 3-TAB: PROFIL & DIZAYN -->
+    <!-- 4-TAB: PROFIL -->
     <section id="tab-profile" class="hidden-tab space-y-3">
       <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
         <div class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center font-bold text-xl text-white shrink-0" style="background: var(--accent);">
@@ -413,83 +487,31 @@
           <p class="text-[10px] text-[var(--text-muted)]" data-i18n="friendly">Do‘stlik</p>
         </div>
       </div>
-
-      <div class="glass rounded-2xl p-4 space-y-4">
-        <div>
-          <p class="text-xs font-bold mb-2.5" data-i18n="board_theme">Taxta rangi</p>
-          <div class="grid grid-cols-4 gap-2">
-            <button onclick="setBoardTheme('emerald')" id="bt-emerald" class="theme-card">
-              <div class="theme-mini"><span style="background:#e2e8f0"></span><span style="background:#0f766e"></span><span style="background:#e2e8f0"></span><span style="background:#0f766e"></span></div>
-              <span class="text-[10px] font-bold">Zumrad</span>
-            </button>
-            <button onclick="setBoardTheme('wood')" id="bt-wood" class="theme-card">
-              <div class="theme-mini"><span style="background:#f0d9b5"></span><span style="background:#b58863"></span><span style="background:#f0d9b5"></span><span style="background:#b58863"></span></div>
-              <span class="text-[10px] font-bold">Yog‘och</span>
-            </button>
-            <button onclick="setBoardTheme('ocean')" id="bt-ocean" class="theme-card">
-              <div class="theme-mini"><span style="background:#dbeafe"></span><span style="background:#1e40af"></span><span style="background:#dbeafe"></span><span style="background:#1e40af"></span></div>
-              <span class="text-[10px] font-bold">Okean</span>
-            </button>
-            <button onclick="setBoardTheme('slate')" id="bt-slate" class="theme-card">
-              <div class="theme-mini"><span style="background:#cbd5e1"></span><span style="background:#334155"></span><span style="background:#cbd5e1"></span><span style="background:#334155"></span></div>
-              <span class="text-[10px] font-bold">Grafit</span>
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <p class="text-xs font-bold mb-2.5" data-i18n="accent_color">Interfeys rangi</p>
-          <div class="grid grid-cols-2 gap-2">
-            <button onclick="setAccent('emerald','#10b981','rgba(16,185,129,0.16)')" id="ac-emerald" class="accent-card">
-              <span class="accent-orb" style="background:linear-gradient(135deg,#34d399,#059669)"></span>
-              <span class="text-xs font-bold">Emerald</span>
-            </button>
-            <button onclick="setAccent('blue','#3b82f6','rgba(59,130,246,0.18)')" id="ac-blue" class="accent-card">
-              <span class="accent-orb" style="background:linear-gradient(135deg,#60a5fa,#2563eb)"></span>
-              <span class="text-xs font-bold">Sapphire</span>
-            </button>
-            <button onclick="setAccent('gold','#f59e0b','rgba(245,158,11,0.18)')" id="ac-gold" class="accent-card">
-              <span class="accent-orb" style="background:linear-gradient(135deg,#fbbf24,#d97706)"></span>
-              <span class="text-xs font-bold">Amber</span>
-            </button>
-            <button onclick="setAccent('purple','#a855f7','rgba(168,85,247,0.18)')" id="ac-purple" class="accent-card">
-              <span class="accent-orb" style="background:linear-gradient(135deg,#c084fc,#7e22ce)"></span>
-              <span class="text-xs font-bold">Violet</span>
-            </button>
-          </div>
-        </div>
-
-        <div>
-          <p class="text-xs font-bold mb-2.5" data-i18n="piece_style">Donalar dizayni</p>
-          <div class="segmented">
-            <button onclick="setPieceStyle('cburnett')" id="ps-cburnett" class="seg-btn">Klassik</button>
-            <button onclick="setPieceStyle('merida')" id="ps-merida" class="seg-btn">Merida</button>
-            <button onclick="setPieceStyle('alpha')" id="ps-alpha" class="seg-btn">Alpha</button>
-          </div>
-        </div>
-      </div>
     </section>
 
   </main>
 
-  <!-- Pastki Toolbar -->
-  <nav class="fixed bottom-3 left-3 right-3 max-w-md mx-auto glass rounded-2xl p-1.5 grid grid-cols-3 gap-1 z-40 shadow-2xl">
-    <button onclick="switchTab('game')" id="nav-game" class="nav-active flex flex-col items-center py-2 rounded-xl text-[11px] font-semibold text-[var(--text-muted)] transition">
+  <!-- 4-tab Toolbar: AI | Onlayn | Dizayn | Profil -->
+  <nav class="fixed bottom-3 left-3 right-3 max-w-md mx-auto glass rounded-2xl p-1.5 grid grid-cols-4 gap-1 z-40 shadow-2xl">
+    <button onclick="openAIMode()" id="nav-ai" class="nav-active flex flex-col items-center py-2 rounded-xl text-[10px] font-bold text-[var(--text-muted)] transition">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2M17.16 8.26A8.94 8.94 0 0 0 19 3H5c0 2 .6 3.84 1.62 5.38L5 19h14l-1.84-10.74Z"/></svg>
-      <span data-i18n="nav_game">O‘yin</span>
+      <span>AI</span>
     </button>
-    <button onclick="switchTab('friends')" id="nav-friends" class="flex flex-col items-center py-2 rounded-xl text-[11px] font-semibold text-[var(--text-muted)] transition">
+    <button onclick="switchTab('friends')" id="nav-friends" class="flex flex-col items-center py-2 rounded-xl text-[10px] font-bold text-[var(--text-muted)] transition">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3m-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3m0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5m8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z"/></svg>
-      <span data-i18n="nav_friends">Do‘stlar</span>
+      <span data-i18n="nav_online">Onlayn</span>
     </button>
-    <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-2 rounded-xl text-[11px] font-semibold text-[var(--text-muted)] transition">
+    <button onclick="switchTab('design')" id="nav-design" class="flex flex-col items-center py-2 rounded-xl text-[10px] font-bold text-[var(--text-muted)] transition">
+      <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+      <span data-i18n="nav_design">Dizayn</span>
+    </button>
+    <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-2 rounded-xl text-[10px] font-bold text-[var(--text-muted)] transition">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12m0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8Z"/></svg>
       <span data-i18n="nav_profile">Profil</span>
     </button>
   </nav>
 
   <script>
-    // ===== FIREBASE CONFIG =====
     const firebaseConfig = {
       apiKey: "AIzaSyAGoSBU-uQX6-8n9CvgBsl_PXen2xAhzJw",
       authDomain: "shaxmat-tma.firebaseapp.com",
@@ -502,13 +524,11 @@
     firebase.initializeApp(firebaseConfig);
     const db = firebase.database();
 
-    // ===== TELEGRAM INIT =====
     const tg = window.Telegram?.WebApp;
     let myUserId = 'guest_' + Math.floor(Math.random() * 100000);
     let myName = 'O‘yinchi';
     if (tg) {
-      tg.ready();
-      tg.expand();
+      tg.ready(); tg.expand();
       if (typeof tg.requestFullscreen === 'function') { try { tg.requestFullscreen(); } catch (e) {} }
       if (typeof tg.disableVerticalSwipes === 'function') { try { tg.disableVerticalSwipes(); } catch (e) {} }
       const u = tg.initDataUnsafe?.user;
@@ -526,18 +546,22 @@
       }
     }
 
+    const presets = {
+      emerald: { accent: '#10b981', soft: 'rgba(16,185,129,0.16)', light: '#d7e5de', dark: '#155e50', edge: '#0b2e27' },
+      walnut:  { accent: '#f59e0b', soft: 'rgba(245,158,11,0.18)', light: '#f0d9b5', dark: '#8b5a2b', edge: '#4a2e14' },
+      arctic:  { accent: '#3b82f6', soft: 'rgba(59,130,246,0.18)', light: '#e2e8f0', dark: '#334155', edge: '#1e293b' },
+      crimson: { accent: '#ef4444', soft: 'rgba(239,68,68,0.18)',  light: '#e5e5e5', dark: '#7f1d1d', edge: '#450a0a' }
+    };
+
     const i18n = {
       uz: {
         title: "SHAXMAT AI", theme_light: "KUN", theme_dark: "TUN",
-        easy: "Oson", medium: "O‘rtacha", hard: "Qiyin",
-        undo: "Ortga", flip: "Aylantir", resign: "Taslim", new: "Yangi",
-        play_friend: "Do‘st bilan o‘ynash", room_desc: "Yangi xona yarating va kodni do‘stingizga yuboring.",
-        create_room: "Yangi onlayn xona yaratish", enter_code: "Do‘stingiz bergan kodni kiriting:",
-        copy: "Nusxa", invite: "Yuborish", join: "Kirish",
-        online_note: "Real-vaqt ulanish holati",
+        easy: "Oson", medium: "O‘rtacha", hard: "Qiyin", exit: "Chiqish",
+        play_friend: "Do‘st bilan onlayn", room_desc: "Xona yarating va kodni do‘stingizga yuboring.",
+        create_room: "Yangi xona yaratish", copy: "Nusxa", invite: "Yuborish", join: "Kirish",
+        design_studio: "Dizayn studiyasi", piece_style: "Donalar dizayni",
         wins: "G‘alaba", losses: "Mag‘lub", draws: "Durang", friendly: "Do‘stlik",
-        board_theme: "Taxta rangi", accent_color: "Interfeys rangi", piece_style: "Donalar dizayni",
-        nav_game: "O‘yin", nav_friends: "Do‘stlar", nav_profile: "Profil",
+        nav_online: "Onlayn", nav_design: "Dizayn", nav_profile: "Profil",
         your_turn: "Sizning yurishingiz", opp_turn: "Raqib navbati", ai_thinking: "AI o‘ylamoqda...",
         waiting: "Do‘stingiz kutilmoqda...",
         checkmate_win: "Mot! Siz yutdingiz", checkmate_lose: "Mot! Yutqazdingiz",
@@ -545,15 +569,12 @@
       },
       ru: {
         title: "ШАХМАТЫ ИИ", theme_light: "ДЕНЬ", theme_dark: "НОЧЬ",
-        easy: "Легко", medium: "Средне", hard: "Сложно",
-        undo: "Назад", flip: "Поворот", resign: "Сдаться", new: "Новая",
+        easy: "Легко", medium: "Средне", hard: "Сложно", exit: "Выход",
         play_friend: "Игра с другом", room_desc: "Создайте комнату и отправьте код другу.",
-        create_room: "Создать онлайн комнату", enter_code: "Введите код от друга:",
-        copy: "Копия", invite: "Позвать", join: "Войти",
-        online_note: "Статус подключения",
+        create_room: "Создать комнату", copy: "Копия", invite: "Позвать", join: "Войти",
+        design_studio: "Студия дизайна", piece_style: "Стиль фигур",
         wins: "Победы", losses: "Пораж.", draws: "Ничьи", friendly: "Друж.",
-        board_theme: "Цвет доски", accent_color: "Цвет интерфейса", piece_style: "Стиль фигур",
-        nav_game: "Игра", nav_friends: "Друзья", nav_profile: "Профиль",
+        nav_online: "Онлайн", nav_design: "Дизайн", nav_profile: "Профиль",
         your_turn: "Ваш ход", opp_turn: "Ход соперника", ai_thinking: "ИИ думает...",
         waiting: "Ожидание друга...",
         checkmate_win: "Мат! Вы победили", checkmate_lose: "Мат! Вы проиграли",
@@ -561,15 +582,12 @@
       },
       en: {
         title: "CHESS AI", theme_light: "LIGHT", theme_dark: "DARK",
-        easy: "Easy", medium: "Medium", hard: "Hard",
-        undo: "Undo", flip: "Flip", resign: "Resign", new: "New",
-        play_friend: "Play with friend", room_desc: "Create a room and share the code with a friend.",
-        create_room: "Create online room", enter_code: "Enter friend's room code:",
-        copy: "Copy", invite: "Share", join: "Join",
-        online_note: "Realtime connection status",
+        easy: "Easy", medium: "Medium", hard: "Hard", exit: "Exit",
+        play_friend: "Play with friend", room_desc: "Create a room and share the code.",
+        create_room: "Create room", copy: "Copy", invite: "Share", join: "Join",
+        design_studio: "Design Studio", piece_style: "Piece style",
         wins: "Wins", losses: "Losses", draws: "Draws", friendly: "Friend",
-        board_theme: "Board theme", accent_color: "Accent color", piece_style: "Piece style",
-        nav_game: "Game", nav_friends: "Friends", nav_profile: "Profile",
+        nav_online: "Online", nav_design: "Design", nav_profile: "Profile",
         your_turn: "Your turn", opp_turn: "Opponent's turn", ai_thinking: "AI is thinking...",
         waiting: "Waiting for friend...",
         checkmate_win: "Checkmate! You win", checkmate_lose: "Checkmate! You lose",
@@ -577,12 +595,6 @@
       }
     };
 
-    const boardThemes = {
-      emerald: ['#e2e8f0', '#0f766e'],
-      wood: ['#f0d9b5', '#b58863'],
-      ocean: ['#dbeafe', '#1e40af'],
-      slate: ['#cbd5e1', '#334155']
-    };
     const pieceMap = {
       wp: 'wP', wn: 'wN', wb: 'wB', wr: 'wR', wq: 'wQ', wk: 'wK',
       bp: 'bP', bn: 'bN', bb: 'bB', br: 'bR', bq: 'bQ', bk: 'bK'
@@ -597,7 +609,6 @@
     let lastMove = null;
     const game = new Chess();
 
-    // Online state
     let isOnline = false;
     let activeRoomCode = null;
     let myColor = 'w';
@@ -611,6 +622,19 @@
       document.getElementById('stat-draws').textContent = stats.draws;
       document.getElementById('stat-friendly').textContent = stats.friendly;
       document.getElementById('profile-rating').textContent = `Reyting: ${stats.rating}`;
+    }
+
+    function applyPreset(name) {
+      const p = presets[name] || presets.emerald;
+      document.documentElement.style.setProperty('--accent', p.accent);
+      document.documentElement.style.setProperty('--accent-soft', p.soft);
+      document.documentElement.style.setProperty('--board-light', p.light);
+      document.documentElement.style.setProperty('--board-dark', p.dark);
+      document.documentElement.style.setProperty('--board-edge', p.edge);
+      document.documentElement.style.setProperty('--board-border', p.accent);
+      localStorage.setItem('chess_preset', name);
+      ['emerald', 'walnut', 'arctic', 'crimson'].forEach(k => document.getElementById(`preset-${k}`).classList.toggle('active', k === name));
+      setLang(currentLang);
     }
 
     function setLang(lang) {
@@ -639,29 +663,11 @@
       is3D = !is3D;
       localStorage.setItem('chess_3d', is3D ? '1' : '0');
       document.getElementById('board-wrapper').classList.toggle('is-3d', is3D);
-      const btn = document.getElementById('btn-3d');
-      btn.textContent = is3D ? '3D' : '2D';
-      btn.style.color = is3D ? 'var(--accent)' : 'var(--text)';
-      btn.style.borderColor = is3D ? 'var(--accent)' : 'var(--border)';
-    }
-
-    function setBoardTheme(name) {
-      const [light, dark] = boardThemes[name] || boardThemes.emerald;
-      document.documentElement.style.setProperty('--board-light', light);
-      document.documentElement.style.setProperty('--board-dark', dark);
-      localStorage.setItem('chess_board_theme', name);
-      ['emerald', 'wood', 'ocean', 'slate'].forEach(t => document.getElementById(`bt-${t}`).classList.toggle('active', t === name));
-    }
-
-    function setAccent(id, color, soft) {
-      document.documentElement.style.setProperty('--accent', color);
-      document.documentElement.style.setProperty('--accent-soft', soft);
-      document.documentElement.style.setProperty('--board-border', color);
-      localStorage.setItem('chess_accent_id', id);
-      localStorage.setItem('chess_accent', color);
-      localStorage.setItem('chess_accent_soft', soft);
-      ['emerald', 'blue', 'gold', 'purple'].forEach(a => document.getElementById(`ac-${a}`).classList.toggle('active', a === id));
-      setLang(currentLang);
+      ['btn-3d', 'btn-3d-online'].forEach(id => {
+        const btn = document.getElementById(id);
+        btn.textContent = is3D ? '3D' : '2D';
+        btn.style.color = is3D ? 'var(--accent)' : 'var(--text)';
+      });
     }
 
     function setPieceStyle(style) {
@@ -672,118 +678,38 @@
     }
 
     function switchTab(tab) {
-      ['game', 'friends', 'profile'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden-tab', t !== tab);
-        document.getElementById(`nav-${t}`).classList.toggle('nav-active', t === tab);
-      });
+      ['game', 'friends', 'design', 'profile'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden-tab', t !== tab));
+      document.getElementById('nav-ai').classList.toggle('nav-active', tab === 'game' && !isOnline);
+      document.getElementById('nav-friends').classList.toggle('nav-active', tab === 'friends' || (tab === 'game' && isOnline));
+      document.getElementById('nav-design').classList.toggle('nav-active', tab === 'design');
+      document.getElementById('nav-profile').classList.toggle('nav-active', tab === 'profile');
     }
 
-    function setDifficulty(level) {
-      difficulty = level;
-      [1, 2, 3, 4, 5].forEach(l => document.getElementById(`diff-${l}`).classList.toggle('active', l === level));
+    function openAIMode() {
+      if (isOnline) exitOnlineSilent();
+      switchTab('game');
     }
 
-    // ===== ONLINE FIREBASE FUNCTIONS =====
-    function setOnlineUI(active, code = '') {
-      isOnline = active;
-      activeRoomCode = active ? code : null;
-      document.getElementById('online-reactions').classList.toggle('hidden', !active);
-      document.getElementById('mode-badge').classList.toggle('hidden', !active);
-      document.getElementById('room-badge').classList.toggle('hidden', !active);
-      document.getElementById('room-badge').textContent = code;
-      document.getElementById('ai-controls').classList.toggle('hidden', active);
-      document.getElementById('btn-undo').style.opacity = active ? '0.4' : '1';
+    function setModeUI(online, code = '') {
+      isOnline = online;
+      activeRoomCode = online ? code : null;
+      document.getElementById('ai-bar').classList.toggle('hidden', online);
+      document.getElementById('online-bar').classList.toggle('hidden', !online);
+      document.getElementById('online-room-label').textContent = code;
+      document.getElementById('btn-reaction-toggle').classList.toggle('hidden', !online);
+      document.getElementById('reaction-popover').classList.add('hidden');
+      document.getElementById('btn-undo').style.opacity = online ? '0.35' : '1';
     }
 
-    function createOnlineRoom() {
-      const code = 'SHX-' + Math.floor(100 + Math.random() * 900);
-      document.getElementById('my-room-code').textContent = code;
-      document.getElementById('created-room-box').classList.remove('hidden');
-
-      if (roomRef) roomRef.off();
-      roomRef = db.ref('rooms/' + code);
-      game.reset();
-      lastMove = null;
-      selectedSquare = null;
-      myColor = 'w';
-      isFlipped = false;
-
-      roomRef.set({
-        fen: game.fen(),
-        lastMove: null,
-        white: { id: myUserId, name: myName },
-        black: null,
-        status: 'waiting',
-        reaction: null
-      }).then(() => {
-        document.getElementById('fb-status').textContent = `Xona yaratildi: ${code}. Do‘stingiz kutilmoqda...`;
-        stats.friendly++; saveStats();
-        setOnlineUI(true, code);
-        listenToRoom(code);
-        switchTab('game');
-        renderBoard();
-      });
-    }
-
-    function joinOnlineRoom() {
-      const code = document.getElementById('join-code').value.trim().toUpperCase();
-      if (!code) return;
-
-      const ref = db.ref('rooms/' + code);
-      ref.once('value').then(snap => {
-        if (!snap.exists()) {
-          if (tg?.showAlert) tg.showAlert('Bunday xona topilmadi!');
-          else alert('Bunday xona topilmadi!');
-          return;
-        }
-        const data = snap.val();
-        if (roomRef) roomRef.off();
-        roomRef = ref;
-        myColor = (data.white?.id === myUserId) ? 'w' : 'b';
-        isFlipped = (myColor === 'b');
-
-        if (myColor === 'b' && !data.black) {
-          roomRef.update({
-            black: { id: myUserId, name: myName },
-            status: 'playing'
-          });
-          stats.friendly++; saveStats();
-        }
-        setOnlineUI(true, code);
-        listenToRoom(code);
-        switchTab('game');
-      });
-    }
-
-    function listenToRoom(code) {
-      let lastReactionTs = 0;
-      roomRef.on('value', snap => {
-        const data = snap.val();
-        if (!data) return;
-        if (data.fen && data.fen !== game.fen()) {
-          game.load(data.fen);
-        }
-        lastMove = data.lastMove || null;
-        if (data.reaction && data.reaction.ts > lastReactionTs) {
-          lastReactionTs = data.reaction.ts;
-          if (data.reaction.from !== myUserId) showFloatingReaction(data.reaction.emoji);
-        }
-        if (data.status === 'waiting') {
-          document.getElementById('game-status').textContent = i18n[currentLang].waiting;
-        }
-        renderBoard();
-        checkGameOver();
-      });
+    function toggleReactionPopover() {
+      document.getElementById('reaction-popover').classList.toggle('hidden');
     }
 
     function sendReaction(emoji) {
+      document.getElementById('reaction-popover').classList.add('hidden');
       showFloatingReaction(emoji);
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-      if (isOnline && roomRef) {
-        roomRef.update({
-          reaction: { emoji, from: myUserId, ts: Date.now() }
-        });
-      }
+      if (isOnline && roomRef) roomRef.update({ reaction: { emoji, from: myUserId, ts: Date.now() } });
     }
 
     function showFloatingReaction(emoji) {
@@ -794,44 +720,97 @@
       setTimeout(() => el.remove(), 1400);
     }
 
-    function copyRoom() {
-      const code = document.getElementById('my-room-code').textContent;
-      navigator.clipboard?.writeText(code);
-      if (tg?.showAlert) tg.showAlert(`Kod nusxalandi: ${code}`);
+    function createOnlineRoom() {
+      const code = 'SHX-' + Math.floor(100 + Math.random() * 900);
+      document.getElementById('my-room-code').textContent = code;
+      document.getElementById('created-room-box').classList.remove('hidden');
+      if (roomRef) roomRef.off();
+      roomRef = db.ref('rooms/' + code);
+      game.reset(); lastMove = null; selectedSquare = null; myColor = 'w'; isFlipped = false;
+      roomRef.set({ fen: game.fen(), lastMove: null, white: { id: myUserId, name: myName }, black: null, status: 'waiting', reaction: null })
+        .then(() => {
+          stats.friendly++; saveStats();
+          setModeUI(true, code);
+          listenToRoom(code);
+          switchTab('game');
+          renderBoard();
+        });
     }
 
+    function joinOnlineRoom() {
+      const code = document.getElementById('join-code').value.trim().toUpperCase();
+      if (!code) return;
+      const ref = db.ref('rooms/' + code);
+      ref.once('value').then(snap => {
+        if (!snap.exists()) { if (tg?.showAlert) tg.showAlert('Xona topilmadi!'); return; }
+        const data = snap.val();
+        if (roomRef) roomRef.off();
+        roomRef = ref;
+        myColor = (data.white?.id === myUserId) ? 'w' : 'b';
+        isFlipped = (myColor === 'b');
+        if (myColor === 'b' && !data.black) {
+          roomRef.update({ black: { id: myUserId, name: myName }, status: 'playing' });
+          stats.friendly++; saveStats();
+        }
+        setModeUI(true, code);
+        listenToRoom(code);
+        switchTab('game');
+      });
+    }
+
+    function listenToRoom() {
+      let lastTs = 0;
+      roomRef.on('value', snap => {
+        const data = snap.val();
+        if (!data) return;
+        if (data.fen && data.fen !== game.fen()) game.load(data.fen);
+        lastMove = data.lastMove || null;
+        if (data.reaction && data.reaction.ts > lastTs) {
+          lastTs = data.reaction.ts;
+          if (data.reaction.from !== myUserId) showFloatingReaction(data.reaction.emoji);
+        }
+        renderBoard();
+        if (data.status === 'waiting') document.getElementById('game-status').textContent = i18n[currentLang].waiting;
+        checkGameOver();
+      });
+    }
+
+    function exitOnlineSilent() {
+      if (roomRef) { roomRef.off(); roomRef = null; }
+      setModeUI(false);
+      myColor = 'w'; isFlipped = false;
+      game.reset(); selectedSquare = null; lastMove = null;
+      renderBoard();
+    }
+
+    function exitOnlineToFriends() { exitOnlineSilent(); switchTab('friends'); }
+    function copyRoom() { const c = document.getElementById('my-room-code').textContent; navigator.clipboard?.writeText(c); if (tg?.showAlert) tg.showAlert(`Kod: ${c}`); }
     function shareRoomTelegram() {
-      const code = document.getElementById('my-room-code').textContent;
-      const text = encodeURIComponent(`Keling, shaxmat o‘ynaymiz! Xona kodi: ${code}`);
-      const url = `https://t.me/share/url?url=https://t.me/onlinechess_game&text=${text}`;
-      if (tg?.openTelegramLink) tg.openTelegramLink(url);
-      else window.open(url, '_blank');
+      const c = document.getElementById('my-room-code').textContent;
+      const url = `https://t.me/share/url?url=https://t.me/onlinechess_game&text=${encodeURIComponent(`Shaxmat o‘ynaymiz! Kod: ${c}`)}`;
+      if (tg?.openTelegramLink) tg.openTelegramLink(url); else window.open(url, '_blank');
     }
 
-    // ===== BOARD & ARROW =====
+    function setDifficulty(level) {
+      difficulty = level;
+      [1,2,3,4,5].forEach(l => document.getElementById(`diff-${l}`).classList.toggle('active', l === level));
+    }
+
     function squareToCoords(sq) {
       const file = 'abcdefgh'.indexOf(sq[0]);
       const rank = parseInt(sq[1], 10) - 1;
-      const col = isFlipped ? 7 - file : file;
-      const row = isFlipped ? rank : 7 - rank;
-      return { x: col * 100 + 50, y: row * 100 + 50 };
+      return { x: (isFlipped ? 7 - file : file) * 100 + 50, y: (isFlipped ? rank : 7 - rank) * 100 + 50 };
     }
 
     function drawLastMoveArrow() {
       const g = document.getElementById('arrow-group');
       g.innerHTML = '';
-      if (!lastMove || !lastMove.from || !lastMove.to) return;
-      const start = squareToCoords(lastMove.from);
-      const end = squareToCoords(lastMove.to);
+      if (!lastMove?.from || !lastMove?.to) return;
+      const s = squareToCoords(lastMove.from), e = squareToCoords(lastMove.to);
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', start.x);
-      line.setAttribute('y1', start.y);
-      line.setAttribute('x2', end.x);
-      line.setAttribute('y2', end.y);
-      line.setAttribute('stroke', 'rgba(255,255,255,0.9)');
-      line.setAttribute('stroke-width', '14');
-      line.setAttribute('stroke-linecap', 'round');
-      line.setAttribute('marker-end', 'url(#white-arrowhead)');
+      line.setAttribute('x1', s.x); line.setAttribute('y1', s.y); line.setAttribute('x2', e.x); line.setAttribute('y2', e.y);
+      line.setAttribute('stroke', 'rgba(255,255,255,0.92)'); line.setAttribute('stroke-width', '14');
+      line.setAttribute('stroke-linecap', 'round'); line.setAttribute('marker-end', 'url(#white-arrowhead)');
       line.setAttribute('style', 'filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55));');
       g.appendChild(line);
     }
@@ -840,33 +819,25 @@
       const boardEl = document.getElementById('board');
       boardEl.innerHTML = '';
       const validMoves = selectedSquare ? game.moves({ square: selectedSquare, verbose: true }) : [];
-
       const rows = isFlipped ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
       const cols = isFlipped ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
-
-      rows.forEach(r => {
-        cols.forEach(c => {
-          const sqName = 'abcdefgh'[c] + (r + 1);
-          const isLight = (r + c) % 2 === 1;
-          const div = document.createElement('div');
-          div.className = `square ${isLight ? 'light' : 'dark'}`;
-          if (selectedSquare === sqName) div.classList.add('selected');
-
-          const targetMove = validMoves.find(m => m.to === sqName);
-          if (targetMove) div.classList.add(targetMove.captured ? 'valid-capture' : 'valid-dot');
-
-          const piece = game.get(sqName);
-          if (piece) {
-            const img = document.createElement('img');
-            img.src = `https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/${pieceStyle}/${pieceMap[piece.color + piece.type]}.svg`;
-            img.className = 'piece-img';
-            div.appendChild(img);
-          }
-
-          div.onclick = () => onSquareClick(sqName);
-          boardEl.appendChild(div);
-        });
-      });
+      rows.forEach(r => cols.forEach(c => {
+        const sqName = 'abcdefgh'[c] + (r + 1);
+        const div = document.createElement('div');
+        div.className = `square ${(r + c) % 2 === 1 ? 'light' : 'dark'}`;
+        if (selectedSquare === sqName) div.classList.add('selected');
+        const m = validMoves.find(x => x.to === sqName);
+        if (m) div.classList.add(m.captured ? 'valid-capture' : 'valid-dot');
+        const p = game.get(sqName);
+        if (p) {
+          const img = document.createElement('img');
+          img.src = `https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/${pieceStyle}/${pieceMap[p.color + p.type]}.svg`;
+          img.className = 'piece-img';
+          div.appendChild(img);
+        }
+        div.onclick = () => onSquareClick(sqName);
+        boardEl.appendChild(div);
+      }));
       drawLastMoveArrow();
       updateStatus();
     }
@@ -875,173 +846,93 @@
       if (game.game_over()) return;
       if (isOnline && game.turn() !== myColor) return;
       if (!isOnline && game.turn() !== 'w') return;
-
       if (selectedSquare) {
         const move = game.move({ from: selectedSquare, to: sq, promotion: 'q' });
         if (move) {
-          lastMove = { from: move.from, to: move.to };
-          selectedSquare = null;
+          lastMove = { from: move.from, to: move.to }; selectedSquare = null;
           if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
-
-          if (isOnline && roomRef) {
-            roomRef.update({ fen: game.fen(), lastMove, status: game.game_over() ? 'ended' : 'playing' });
-          } else {
-            renderBoard();
-            checkGameOver();
-            if (!game.game_over()) setTimeout(makeAIMove, 260);
-          }
+          if (isOnline && roomRef) roomRef.update({ fen: game.fen(), lastMove, status: game.game_over() ? 'ended' : 'playing' });
+          else { renderBoard(); checkGameOver(); if (!game.game_over()) setTimeout(makeAIMove, 260); }
           return;
         }
       }
-
-      const piece = game.get(sq);
-      const allowedColor = isOnline ? myColor : 'w';
-      selectedSquare = (piece && piece.color === allowedColor) ? sq : null;
+      const p = game.get(sq);
+      selectedSquare = (p && p.color === (isOnline ? myColor : 'w')) ? sq : null;
       renderBoard();
     }
 
-    // ===== AI ENGINE =====
     const pieceValues = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 };
     function evaluateBoard(g) {
-      let total = 0;
-      const b = g.board();
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const p = b[r][c];
-          if (!p) continue;
-          const centerBonus = (r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 15 : 0;
-          const val = pieceValues[p.type] + centerBonus;
-          total += p.color === 'b' ? val : -val;
-        }
+      let t = 0, b = g.board();
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const p = b[r][c]; if (!p) continue;
+        const v = pieceValues[p.type] + ((r >= 2 && r <= 5 && c >= 2 && c <= 5) ? 15 : 0);
+        t += p.color === 'b' ? v : -v;
       }
-      return total;
+      return t;
     }
-
-    function minimax(g, depth, alpha, beta, isMax) {
-      if (depth === 0 || g.game_over()) return evaluateBoard(g);
-      const moves = g.moves();
-      if (isMax) {
-        let maxEval = -Infinity;
-        for (let m of moves) {
-          g.move(m);
-          const ev = minimax(g, depth - 1, alpha, beta, false);
-          g.undo();
-          if (ev > maxEval) maxEval = ev;
-          if (ev > alpha) alpha = ev;
-          if (beta <= alpha) break;
-        }
-        return maxEval;
+    function minimax(g, d, a, b, max) {
+      if (d === 0 || g.game_over()) return evaluateBoard(g);
+      const ms = g.moves();
+      if (max) {
+        let best = -Infinity;
+        for (let m of ms) { g.move(m); const v = minimax(g, d - 1, a, b, false); g.undo(); if (v > best) best = v; if (v > a) a = v; if (b <= a) break; }
+        return best;
       } else {
-        let minEval = Infinity;
-        for (let m of moves) {
-          g.move(m);
-          const ev = minimax(g, depth - 1, alpha, beta, true);
-          g.undo();
-          if (ev < minEval) minEval = ev;
-          if (ev < beta) beta = ev;
-          if (beta <= alpha) break;
-        }
-        return minEval;
+        let best = Infinity;
+        for (let m of ms) { g.move(m); const v = minimax(g, d - 1, a, b, true); g.undo(); if (v < best) best = v; if (v < b) b = v; if (b <= a) break; }
+        return best;
       }
     }
-
     function makeAIMove() {
-      const moves = game.moves({ verbose: true });
-      if (!moves.length) return;
+      const ms = game.moves({ verbose: true }); if (!ms.length) return;
       let chosen;
-      if (difficulty === 1) {
-        chosen = moves[Math.floor(Math.random() * moves.length)];
-      } else if (difficulty === 2) {
-        const captures = moves.filter(m => m.captured);
-        chosen = (captures.length && Math.random() > 0.35) ? captures[Math.floor(Math.random() * captures.length)] : moves[Math.floor(Math.random() * moves.length)];
+      if (difficulty === 1) chosen = ms[Math.floor(Math.random() * ms.length)];
+      else if (difficulty === 2) {
+        const caps = ms.filter(m => m.captured);
+        chosen = (caps.length && Math.random() > 0.35) ? caps[Math.floor(Math.random() * caps.length)] : ms[Math.floor(Math.random() * ms.length)];
       } else {
         const depth = difficulty === 3 ? 1 : (difficulty === 4 ? 2 : 3);
-        let bestScore = -Infinity;
-        let bestMoves = [];
-        for (let m of moves) {
-          game.move(m);
-          const score = minimax(game, depth - 1, -Infinity, Infinity, false);
-          game.undo();
-          if (score > bestScore) { bestScore = score; bestMoves = [m]; }
-          else if (score === bestScore) bestMoves.push(m);
+        let best = -Infinity, list = [];
+        for (let m of ms) {
+          game.move(m); const s = minimax(game, depth - 1, -Infinity, Infinity, false); game.undo();
+          if (s > best) { best = s; list = [m]; } else if (s === best) list.push(m);
         }
-        chosen = bestMoves[Math.floor(Math.random() * bestMoves.length)];
+        chosen = list[Math.floor(Math.random() * list.length)];
       }
-      const res = game.move(chosen);
-      lastMove = { from: res.from, to: res.to };
-      renderBoard();
-      checkGameOver();
+      const res = game.move(chosen); lastMove = { from: res.from, to: res.to };
+      renderBoard(); checkGameOver();
     }
 
     function checkGameOver() {
       if (!game.game_over()) return;
       if (game.in_checkmate()) {
-        const iWon = isOnline ? (game.turn() !== myColor) : (game.turn() === 'b');
-        if (iWon) {
-          stats.wins++; stats.rating += 15;
-          document.getElementById('game-status').textContent = i18n[currentLang].checkmate_win;
-        } else {
-          stats.losses++; stats.rating = Math.max(800, stats.rating - 10);
-          document.getElementById('game-status').textContent = i18n[currentLang].checkmate_lose;
-        }
-      } else {
-        stats.draws++;
-        document.getElementById('game-status').textContent = i18n[currentLang].draw;
-      }
+        const won = isOnline ? (game.turn() !== myColor) : (game.turn() === 'b');
+        if (won) { stats.wins++; stats.rating += 15; document.getElementById('game-status').textContent = i18n[currentLang].checkmate_win; }
+        else { stats.losses++; stats.rating = Math.max(800, stats.rating - 10); document.getElementById('game-status').textContent = i18n[currentLang].checkmate_lose; }
+      } else { stats.draws++; document.getElementById('game-status').textContent = i18n[currentLang].draw; }
       saveStats();
     }
-
     function updateStatus() {
       if (game.game_over()) return;
-      const isWhiteTurn = game.turn() === 'w';
-      if (isOnline) {
-        document.getElementById('game-status').textContent = game.turn() === myColor ? i18n[currentLang].your_turn : i18n[currentLang].opp_turn;
-      } else {
-        document.getElementById('game-status').textContent = isWhiteTurn ? i18n[currentLang].your_turn : i18n[currentLang].ai_thinking;
-      }
-      document.getElementById('turn-badge').textContent = isWhiteTurn ? i18n[currentLang].white : i18n[currentLang].black;
+      const w = game.turn() === 'w';
+      document.getElementById('game-status').textContent = isOnline ? (game.turn() === myColor ? i18n[currentLang].your_turn : i18n[currentLang].opp_turn) : (w ? i18n[currentLang].your_turn : i18n[currentLang].ai_thinking);
+      document.getElementById('turn-badge').textContent = w ? i18n[currentLang].white : i18n[currentLang].black;
     }
-
-    function undoMove() {
-      if (isOnline) return;
-      game.undo(); game.undo();
-      selectedSquare = null; lastMove = null;
-      renderBoard();
-    }
-
+    function undoMove() { if (isOnline) return; game.undo(); game.undo(); selectedSquare = null; lastMove = null; renderBoard(); }
     function flipBoard() { isFlipped = !isFlipped; renderBoard(); }
-
-    function resignGame() {
-      stats.losses++; stats.rating = Math.max(800, stats.rating - 10);
-      saveStats();
-      leaveOrNewGame();
-    }
-
-    function leaveOrNewGame() {
-      if (isOnline && roomRef) {
-        roomRef.off();
-        roomRef = null;
-        setOnlineUI(false);
-        myColor = 'w';
-        isFlipped = false;
-      }
-      game.reset();
-      selectedSquare = null;
-      lastMove = null;
+    function resignGame() { stats.losses++; stats.rating = Math.max(800, stats.rating - 10); saveStats(); restartCurrentGame(); }
+    function restartCurrentGame() {
+      game.reset(); selectedSquare = null; lastMove = null;
+      if (isOnline && roomRef) roomRef.update({ fen: game.fen(), lastMove: null, status: 'playing' });
       renderBoard();
     }
 
-    // ===== INIT =====
-    setAccent(
-      localStorage.getItem('chess_accent_id') || 'emerald',
-      localStorage.getItem('chess_accent') || '#10b981',
-      localStorage.getItem('chess_accent_soft') || 'rgba(16,185,129,0.16)'
-    );
-    setBoardTheme(localStorage.getItem('chess_board_theme') || 'emerald');
+    applyPreset(localStorage.getItem('chess_preset') || 'emerald');
     setPieceStyle(pieceStyle);
     if (is3D) {
       document.getElementById('board-wrapper').classList.add('is-3d');
-      document.getElementById('btn-3d').textContent = '3D';
+      ['btn-3d', 'btn-3d-online'].forEach(id => { const b = document.getElementById(id); b.textContent = '3D'; b.style.color = 'var(--accent)'; });
     }
     setDifficulty(2);
     renderStats();
