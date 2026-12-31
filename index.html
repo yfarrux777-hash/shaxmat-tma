@@ -35,14 +35,6 @@
       --text-muted: #475569;
     }
 
-    /* 3-dizayn: Yaxshilik va Yomonlik (Good vs Evil) */
-    body.preset-goodevil .square.light {
-      background: linear-gradient(135deg, #ffffff 0%, #dbeafe 55%, #fef3c7 100%);
-    }
-    body.preset-goodevil .square.dark {
-      background: linear-gradient(135deg, #09090b 0%, #3b0764 50%, #7f1d1d 100%);
-    }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
 
     body {
@@ -54,8 +46,9 @@
       min-height: 100vh; overflow-x: hidden;
     }
 
+    /* Fullscreen'da Til va Kun/Tun tugmalari Close / Minimize dan ancha pastda turadi */
     .app-header {
-      padding-top: calc(10px + var(--tg-top-pad));
+      padding-top: calc(14px + var(--tg-top-pad));
       padding-bottom: 10px;
       padding-left: 14px;
       padding-right: 14px;
@@ -79,10 +72,10 @@
       perspective: 1100px;
       width: 100%; max-width: 392px;
       margin: 0 auto;
-      padding: 12px 2px 18px;
+      padding: 10px 2px 14px;
     }
     .board-stage.is-3d-active {
-      touch-action: none; /* Sensor orqali 360° aylantirish uchun */
+      touch-action: none;
       cursor: grab;
     }
     .board-stage.is-3d-active:active { cursor: grabbing; }
@@ -140,15 +133,22 @@
       border-radius: 50%; position: absolute; z-index: 3;
     }
 
-    /* Donalar: 3D da soya yo'q, toza va doska ustida tik turadi */
     .piece-img {
       width: 85%; height: 85%; object-fit: contain; pointer-events: none; z-index: 5;
       transition: transform 0.25s ease;
     }
+
+    /* 3-dona uslubi: Yaxshilik (Oqlar) vs Yomonlik (Qoralar) */
+    body.pieces-goodevil .piece-white {
+      filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.95)) drop-shadow(0 0 12px rgba(250, 204, 21, 0.65)) brightness(1.12);
+    }
+    body.pieces-goodevil .piece-black {
+      filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.95)) drop-shadow(0 0 12px rgba(168, 85, 247, 0.7)) contrast(1.2);
+    }
+
     .board-wrapper.is-3d .piece-img {
       transform: rotateZ(calc(var(--rot-z) * -1)) rotateX(calc(var(--rot-x) * -1)) translateY(-10%) scale(1.14);
       transform-origin: center bottom;
-      filter: none !important;
     }
 
     .icon-btn { height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; transition: transform 0.14s ease; }
@@ -161,11 +161,11 @@
 
     .piece-pick {
       height: 56px; border-radius: 14px; border: 2px solid var(--border);
-      background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.04); display: flex; align-items: center; justify-content: center; gap: 4px;
       transition: all 0.2s ease;
     }
     .piece-pick.active { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.04); }
-    .piece-pick img { width: 38px; height: 38px; object-fit: contain; }
+    .piece-pick img { width: 34px; height: 34px; object-fit: contain; }
 
     .popover { position: absolute; z-index: 60; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }
     .floating-reaction {
@@ -205,7 +205,7 @@
     </div>
   </div>
 
-  <!-- Header: Chapda Til | Markazda KATTAROQ SHAXMAT AI | O'ngda Kun/Tun SVG -->
+  <!-- Header -->
   <header class="sticky top-0 z-40 glass app-header">
     <div class="relative">
       <button onclick="toggleLangMenu()" id="lang-trigger" class="glass px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1">
@@ -230,7 +230,6 @@
 
     <!-- 1-TAB: O'YIN -->
     <section id="tab-game" class="space-y-2.5">
-      <!-- AI Daraja (tuzatilgan, 100% ishlaydi) + 2D/3D -->
       <div id="ai-bar" class="glass rounded-2xl p-2 flex items-center justify-between gap-2 relative z-30">
         <button type="button" onclick="toggleDiffMenu(event)" class="flex-1 flex items-center justify-between px-3 py-2 rounded-xl bg-black/25 border border-[var(--border)] text-xs font-bold">
           <span id="current-diff-label">O‘rtacha</span>
@@ -246,7 +245,6 @@
         <button type="button" onclick="toggle3D()" id="btn-3d" class="glass px-3.5 py-2 rounded-xl text-xs font-bold">2D</button>
       </div>
 
-      <!-- Onlayn panel -->
       <div id="online-bar" class="hidden glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent);"></span>
@@ -258,13 +256,7 @@
         </div>
       </div>
 
-      <!-- Status -->
-      <div class="glass rounded-xl px-3.5 py-2 flex items-center justify-between text-xs">
-        <span id="game-status" class="font-semibold">Sizning yurishingiz</span>
-        <span id="turn-badge" class="px-2.5 py-0.5 rounded-md font-bold text-[11px]" style="background: var(--accent-soft); color: var(--accent);">Oq</span>
-      </div>
-
-      <!-- Doska (3D da sensor orqali 360° gorizontal & vertikal aylanadi) -->
+      <!-- Doska -->
       <div class="board-stage" id="board-stage">
         <div id="board-wrapper" class="board-wrapper">
           <div class="board-inner">
@@ -281,7 +273,7 @@
         </div>
       </div>
 
-      <!-- Boshqaruv tugmalari (SVG ishorali) -->
+      <!-- Boshqaruv tugmalari -->
       <div class="relative flex items-center gap-2">
         <button onclick="undoMove()" id="btn-undo" class="glass icon-btn flex-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
@@ -302,7 +294,6 @@
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </button>
 
-        <!-- Emoji Popover (kulgan 😂 va yig'lagan 😭 qo'shildi) -->
         <div id="reaction-popover" class="hidden glass popover right-0 bottom-14 p-1.5 flex gap-1">
           <button onclick="sendReaction('😂')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">😂</button>
           <button onclick="sendReaction('😭')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">😭</button>
@@ -314,7 +305,12 @@
         </div>
       </div>
 
-      <!-- Real-vaqt Online Chat -->
+      <!-- Status ("Sizning yurishingiz") PASTGA ko'chirildi -->
+      <div class="glass rounded-xl px-3.5 py-2.5 flex items-center justify-between text-xs">
+        <span id="game-status" class="font-semibold">Sizning yurishingiz</span>
+        <span id="turn-badge" class="px-2.5 py-0.5 rounded-md font-bold text-[11px]" style="background: var(--accent-soft); color: var(--accent);">Oq</span>
+      </div>
+
       <div id="chat-box" class="hidden glass rounded-2xl p-3 space-y-2">
         <div id="chat-messages" class="max-h-32 overflow-y-auto space-y-1.5 text-xs"></div>
         <div class="flex gap-2">
@@ -324,9 +320,8 @@
       </div>
     </section>
 
-    <!-- 2-TAB: TEPADA GLOBAL REYTING (1-2-3 tojlar) | PASTDA YANGILANGAN XONA YARATISH -->
+    <!-- 2-TAB: GLOBAL REYTING TEPADA | XONA YARATISH PASTDA -->
     <section id="tab-friends" class="hidden-tab space-y-3">
-      <!-- Global Reyting TEPADA -->
       <div class="glass rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2">
@@ -338,7 +333,6 @@
         <div id="leaderboard-list" class="space-y-2 text-xs"></div>
       </div>
 
-      <!-- Yangilangan Xona yaratish PASTDA -->
       <div class="glass rounded-3xl p-4 space-y-3.5 border border-white/10">
         <div class="flex items-center justify-between">
           <div>
@@ -370,7 +364,7 @@
       </div>
     </section>
 
-    <!-- 3-TAB: PROFIL + ADMIN BOSHQARUV + DIZAYN -->
+    <!-- 3-TAB: PROFIL -> STATISTIKA -> DIZAYN -> ADMIN (ENG PASTDA) -->
     <section id="tab-profile" class="hidden-tab space-y-3">
       <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
         <div class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center font-bold text-xl text-white shrink-0" style="background: var(--accent);">
@@ -390,15 +384,6 @@
         <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-sky-400" id="stat-friendly">0</p><p class="text-[10px] text-[var(--text-muted)]">Do‘stlik</p></div>
       </div>
 
-      <!-- ADMIN PANEL: Har bir userni ko'rish, bloklash va chiqarib yuborish -->
-      <div id="admin-panel" class="hidden glass rounded-2xl p-4 space-y-2.5 border border-emerald-500/40">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-black text-emerald-400 tracking-wide">ADMIN BOSHQARUV</h3>
-          <span class="text-xs font-bold">Jami: <b id="admin-users-count">0</b></span>
-        </div>
-        <div id="admin-users-list" class="max-h-56 overflow-y-auto space-y-2 text-[11px]"></div>
-      </div>
-
       <!-- Dizayn studiyasi -->
       <div class="glass rounded-2xl p-4 space-y-3.5">
         <h3 class="font-bold text-sm">Dizayn</h3>
@@ -411,15 +396,9 @@
             <div class="preset-board"><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span></div>
             <p class="text-[11px] font-bold">Royal Walnut</p>
           </button>
-          <!-- 3-dizayn: Yaxshilik va Yomonlik -->
-          <button onclick="applyPreset('goodevil')" id="preset-goodevil" class="preset-card">
-            <div class="preset-board">
-              <span style="background:linear-gradient(135deg,#fff,#bfdbfe)"></span><span style="background:linear-gradient(135deg,#09090b,#7f1d1d)"></span>
-              <span style="background:linear-gradient(135deg,#fff,#fef3c7)"></span><span style="background:linear-gradient(135deg,#3b0764,#7f1d1d)"></span>
-              <span style="background:linear-gradient(135deg,#09090b,#7f1d1d)"></span><span style="background:linear-gradient(135deg,#fff,#bfdbfe)"></span>
-              <span style="background:linear-gradient(135deg,#3b0764,#7f1d1d)"></span><span style="background:linear-gradient(135deg,#fff,#fef3c7)"></span>
-            </div>
-            <p class="text-[11px] font-bold">Yaxshilik vs Yomonlik</p>
+          <button onclick="applyPreset('arctic')" id="preset-arctic" class="preset-card">
+            <div class="preset-board"><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span></div>
+            <p class="text-[11px] font-bold">Arctic Slate</p>
           </button>
           <button onclick="applyPreset('crimson')" id="preset-crimson" class="preset-card">
             <div class="preset-board"><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span></div>
@@ -427,14 +406,27 @@
           </button>
         </div>
 
+        <!-- Donalar dizayni: 3-chi tugma endi Yaxshilik vs Yomonlik -->
         <div>
           <p class="text-xs font-bold mb-2">Donalar</p>
           <div class="grid grid-cols-3 gap-2">
             <button onclick="setPieceStyle('cburnett')" id="ps-cburnett" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/wN.svg" alt=""></button>
             <button onclick="setPieceStyle('maestro')" id="ps-maestro" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/maestro/wN.svg" alt=""></button>
-            <button onclick="setPieceStyle('california')" id="ps-california" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/california/wN.svg" alt=""></button>
+            <button onclick="setPieceStyle('goodevil')" id="ps-goodevil" class="piece-pick" title="Yaxshilik vs Yomonlik">
+              <img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/california/wN.svg" style="filter: drop-shadow(0 0 4px #38bdf8);" alt="">
+              <img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/california/bN.svg" style="filter: drop-shadow(0 0 4px #ef4444);" alt="">
+            </button>
           </div>
         </div>
+      </div>
+
+      <!-- ADMIN PANEL ENG PASTDA -->
+      <div id="admin-panel" class="hidden glass rounded-2xl p-4 space-y-2.5 border border-emerald-500/40">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black text-emerald-400 tracking-wide">ADMIN BOSHQARUV</h3>
+          <span class="text-xs font-bold">Jami: <b id="admin-users-count">0</b></span>
+        </div>
+        <div id="admin-users-list" class="max-h-56 overflow-y-auto space-y-2 text-[11px]"></div>
       </div>
     </section>
   </main>
@@ -467,7 +459,7 @@
       let topPx = 0;
       if (tg) {
         topPx = (tg.safeAreaInset?.top || 0) + (tg.contentSafeAreaInset?.top || 0);
-        if (tg.isFullscreen && topPx < 48) topPx = 56;
+        if (tg.isFullscreen && topPx < 84) topPx = 88;
       }
       document.documentElement.style.setProperty('--tg-top-pad', `${topPx}px`);
     }
@@ -477,6 +469,8 @@
       try { tg.requestFullscreen?.(); tg.disableVerticalSwipes?.(); } catch (e) {}
       applySafeTopInset();
       tg.onEvent?.('fullscreenChanged', applySafeTopInset);
+      tg.onEvent?.('safeAreaChanged', applySafeTopInset);
+      tg.onEvent?.('contentSafeAreaChanged', applySafeTopInset);
       const u = tg.initDataUnsafe?.user;
       if (u) {
         myUserId = String(u.id); myName = u.first_name || 'O‘yinchi';
@@ -491,7 +485,7 @@
     }
 
     let stats = JSON.parse(localStorage.getItem('chess_stats') || '{"wins":0,"losses":0,"draws":0,"friendly":0,"rating":1200}');
-    const isAdmin = true; // Faqat admin uchun true
+    const isAdmin = true;
     if (isAdmin) document.getElementById('admin-panel').classList.remove('hidden');
 
     function syncUserToCloud() {
@@ -502,19 +496,13 @@
     }
     syncUserToCloud();
 
-    // Global Leaderboard (1-2-3 tojlar bilan) & Admin User Manager
     db.ref('users').on('value', snap => {
       const val = snap.val() || {};
-      if (val[myUserId]?.blocked) {
-        document.getElementById('blocked-screen').classList.remove('hidden');
-      } else {
-        document.getElementById('blocked-screen').classList.add('hidden');
-      }
+      document.getElementById('blocked-screen').classList.toggle('hidden', !val[myUserId]?.blocked);
 
       const list = Object.values(val).sort((a, b) => (b.rating || 1200) - (a.rating || 1200));
       document.getElementById('admin-users-count').textContent = list.length;
 
-      // Global Reyting
       const box = document.getElementById('leaderboard-list');
       box.innerHTML = '';
       list.slice(0, 15).forEach((u, idx) => {
@@ -530,7 +518,6 @@
         box.appendChild(row);
       });
 
-      // Admin Users List (Bloklash / Chiqarish)
       if (isAdmin) {
         const abox = document.getElementById('admin-users-list');
         abox.innerHTML = '';
@@ -553,18 +540,14 @@
       }
     });
 
-    function toggleBlockUser(uid, currentlyBlocked) {
-      db.ref('users/' + uid).update({ blocked: !currentlyBlocked });
-    }
-    function kickUser(uid) {
-      db.ref('users/' + uid).remove();
-    }
+    function toggleBlockUser(uid, b) { db.ref('users/' + uid).update({ blocked: !b }); }
+    function kickUser(uid) { db.ref('users/' + uid).remove(); }
 
     const presets = {
-      emerald:  { accent: '#10b981', soft: 'rgba(16,185,129,0.16)', light: '#d7e5de', dark: '#155e50', edge: '#0b2e27' },
-      walnut:   { accent: '#f59e0b', soft: 'rgba(245,158,11,0.18)', light: '#f0d9b5', dark: '#8b5a2b', edge: '#4a2e14' },
-      goodevil: { accent: '#a855f7', soft: 'rgba(168,85,247,0.22)', light: '#eff6ff', dark: '#450a0a', edge: '#1e0624' },
-      crimson:  { accent: '#ef4444', soft: 'rgba(239,68,68,0.18)',  light: '#e5e5e5', dark: '#7f1d1d', edge: '#450a0a' }
+      emerald: { accent: '#10b981', soft: 'rgba(16,185,129,0.16)', light: '#d7e5de', dark: '#155e50', edge: '#0b2e27' },
+      walnut:  { accent: '#f59e0b', soft: 'rgba(245,158,11,0.18)', light: '#f0d9b5', dark: '#8b5a2b', edge: '#4a2e14' },
+      arctic:  { accent: '#3b82f6', soft: 'rgba(59,130,246,0.18)', light: '#e2e8f0', dark: '#334155', edge: '#1e293b' },
+      crimson: { accent: '#ef4444', soft: 'rgba(239,68,68,0.18)',  light: '#e5e5e5', dark: '#7f1d1d', edge: '#450a0a' }
     };
     const titles = { uz: 'SHAXMAT AI', ru: 'ШАХМАТЫ ИИ', en: 'CHESS AI' };
     const diffNames = { 1: 'Oson', 2: 'O‘rtacha', 3: 'Qiyin', 4: 'Master', 5: 'GM' };
@@ -577,7 +560,6 @@
     let rotX = 28, rotZ = 0;
     const game = new Chess();
 
-    // 3D Sensor orqali 360° gorizontal va vertikal aylantirish
     const stageEl = document.getElementById('board-stage');
     let isDragging = false, startX = 0, startY = 0;
     stageEl.addEventListener('pointerdown', e => {
@@ -586,8 +568,7 @@
     });
     window.addEventListener('pointermove', e => {
       if (!isDragging || !is3D) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
+      const dx = e.clientX - startX, dy = e.clientY - startY;
       startX = e.clientX; startY = e.clientY;
       rotZ = (rotZ + dx * 0.6) % 360;
       rotX = Math.max(-35, Math.min(75, rotX - dy * 0.5));
@@ -648,7 +629,6 @@
 
     function applyPreset(name) {
       const p = presets[name] || presets.emerald;
-      document.body.classList.toggle('preset-goodevil', name === 'goodevil');
       document.documentElement.style.setProperty('--accent', p.accent);
       document.documentElement.style.setProperty('--accent-soft', p.soft);
       document.documentElement.style.setProperty('--board-light', p.light);
@@ -656,11 +636,14 @@
       document.documentElement.style.setProperty('--board-edge', p.edge);
       document.documentElement.style.setProperty('--board-border', p.accent);
       localStorage.setItem('chess_preset', name);
-      ['emerald', 'walnut', 'goodevil', 'crimson'].forEach(k => document.getElementById(`preset-${k}`).classList.toggle('active', k === name));
+      ['emerald', 'walnut', 'arctic', 'crimson'].forEach(k => document.getElementById(`preset-${k}`).classList.toggle('active', k === name));
     }
+
     function setPieceStyle(s) {
-      pieceStyle = s; localStorage.setItem('chess_piece_style', s);
-      ['cburnett', 'maestro', 'california'].forEach(k => document.getElementById(`ps-${k}`).classList.toggle('active', k === s));
+      pieceStyle = s;
+      localStorage.setItem('chess_piece_style', s);
+      document.body.classList.toggle('pieces-goodevil', s === 'goodevil');
+      ['cburnett', 'maestro', 'goodevil'].forEach(k => document.getElementById(`ps-${k}`).classList.toggle('active', k === s));
       renderBoard();
     }
 
@@ -779,6 +762,8 @@
       const valid = selectedSquare ? game.moves({ square: selectedSquare, verbose: true }) : [];
       const rows = isFlipped ? [0,1,2,3,4,5,6,7] : [7,6,5,4,3,2,1,0];
       const cols = isFlipped ? [7,6,5,4,3,2,1,0] : [0,1,2,3,4,5,6,7];
+      const pieceFolder = pieceStyle === 'goodevil' ? 'california' : pieceStyle;
+
       rows.forEach((r, ri) => cols.forEach((c, ci) => {
         const sq = 'abcdefgh'[c] + (r + 1);
         const div = document.createElement('div');
@@ -791,8 +776,9 @@
         const p = game.get(sq);
         if (p) {
           const img = document.createElement('img');
-          img.src = `https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/${pieceStyle}/${pieceMap[p.color + p.type]}.svg`;
-          img.className = 'piece-img'; div.appendChild(img);
+          img.src = `https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/${pieceFolder}/${pieceMap[p.color + p.type]}.svg`;
+          img.className = `piece-img ${p.color === 'w' ? 'piece-white' : 'piece-black'}`;
+          div.appendChild(img);
         }
         div.onclick = () => onSquareClick(sq);
         el.appendChild(div);
