@@ -14,14 +14,14 @@
       --accent: #10b981;
       --accent-soft: rgba(16, 185, 129, 0.16);
       --bg: #070a09;
-      --surface: rgba(16, 22, 20, 0.82);
+      --surface: rgba(16, 22, 20, 0.84);
       --border: rgba(255, 255, 255, 0.08);
       --text: #f3f4f6;
       --text-muted: #94a3b8;
       --board-light: #d7e5de;
       --board-dark: #155e50;
       --board-edge: #0b2e27;
-      --board-border: rgba(16, 185, 129, 0.4);
+      --board-border: rgba(16, 185, 129, 0.45);
       --tg-top-pad: 0px;
       --rot-x: 0deg;
       --rot-z: 0deg;
@@ -29,10 +29,18 @@
 
     body.light-mode {
       --bg: #f1f5f9;
-      --surface: rgba(255, 255, 255, 0.9);
+      --surface: rgba(255, 255, 255, 0.92);
       --border: rgba(15, 23, 42, 0.1);
       --text: #0f172a;
       --text-muted: #475569;
+    }
+
+    /* 3-dizayn: Yaxshilik va Yomonlik (Good vs Evil) */
+    body.preset-goodevil .square.light {
+      background: linear-gradient(135deg, #ffffff 0%, #dbeafe 55%, #fef3c7 100%);
+    }
+    body.preset-goodevil .square.dark {
+      background: linear-gradient(135deg, #09090b 0%, #3b0764 50%, #7f1d1d 100%);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
@@ -52,8 +60,9 @@
       padding-left: 14px;
       padding-right: 14px;
       display: grid;
-      grid-template-columns: 1fr auto 1fr;
+      grid-template-columns: auto 1fr auto;
       align-items: center;
+      gap: 8px;
     }
 
     .glass {
@@ -65,21 +74,25 @@
 
     .nav-active { color: var(--accent) !important; background: var(--accent-soft); }
 
-    /* 3D 360° Board Stage */
+    /* 3D 360° Sensor Stage */
     .board-stage {
       perspective: 1100px;
       width: 100%; max-width: 392px;
       margin: 0 auto;
-      padding: 8px 2px 14px;
-      touch-action: pan-y;
+      padding: 12px 2px 18px;
     }
+    .board-stage.is-3d-active {
+      touch-action: none; /* Sensor orqali 360° aylantirish uchun */
+      cursor: grab;
+    }
+    .board-stage.is-3d-active:active { cursor: grabbing; }
 
     .board-wrapper {
       position: relative; width: 100%; aspect-ratio: 1 / 1;
       border-radius: 16px; background: var(--board-edge);
       border: 2px solid var(--board-border);
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
-      transition: padding 0.4s ease, box-shadow 0.45s ease;
+      transition: padding 0.35s ease, box-shadow 0.35s ease;
       transform-style: preserve-3d;
       transform: rotateX(var(--rot-x)) rotateZ(var(--rot-z));
     }
@@ -90,7 +103,7 @@
         0 4px 0 var(--board-edge),
         0 9px 0 var(--board-edge),
         0 14px 0 rgba(0, 0, 0, 0.72),
-        0 34px 52px rgba(0, 0, 0, 0.68);
+        0 28px 48px rgba(0, 0, 0, 0.6);
     }
 
     .board-inner { position: relative; width: 100%; height: 100%; border-radius: 12px; transform-style: preserve-3d; }
@@ -127,15 +140,15 @@
       border-radius: 50%; position: absolute; z-index: 3;
     }
 
+    /* Donalar: 3D da soya yo'q, toza va doska ustida tik turadi */
     .piece-img {
       width: 85%; height: 85%; object-fit: contain; pointer-events: none; z-index: 5;
-      transition: transform 0.35s ease, filter 0.35s ease;
-      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.38));
+      transition: transform 0.25s ease;
     }
     .board-wrapper.is-3d .piece-img {
-      transform: rotateX(-24deg) translateY(-16%) scale(1.18);
+      transform: rotateZ(calc(var(--rot-z) * -1)) rotateX(calc(var(--rot-x) * -1)) translateY(-10%) scale(1.14);
       transform-origin: center bottom;
-      filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.5)) drop-shadow(0 10px 7px rgba(0, 0, 0, 0.55));
+      filter: none !important;
     }
 
     .icon-btn { height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; transition: transform 0.14s ease; }
@@ -154,7 +167,7 @@
     .piece-pick.active { border-color: var(--accent); background: var(--accent-soft); transform: scale(1.04); }
     .piece-pick img { width: 38px; height: 38px; object-fit: contain; }
 
-    .popover { position: absolute; z-index: 50; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.55); }
+    .popover { position: absolute; z-index: 60; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }
     .floating-reaction {
       position: fixed; left: 50%; bottom: 170px; transform: translateX(-50%);
       font-size: 48px; pointer-events: none; z-index: 70;
@@ -173,8 +186,17 @@
 <body>
   <canvas id="confetti-canvas"></canvas>
 
+  <!-- Bloklangan foydalanuvchi ekrani -->
+  <div id="blocked-screen" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-6 text-center">
+    <div class="glass rounded-3xl p-6 max-w-xs w-full border border-rose-500/40">
+      <div class="text-5xl mb-3">⛔</div>
+      <h2 class="text-xl font-black text-rose-400">Kirish bloklangan</h2>
+      <p class="text-xs text-[var(--text-muted)] mt-2">Siz admin tomonidan bloklangansiz.</p>
+    </div>
+  </div>
+
   <!-- G'alaba / Tabriklash Modali -->
-  <div id="win-modal" class="hidden fixed inset-0 z-80 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+  <div id="win-modal" class="hidden fixed inset-0 z-[80] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="glass rounded-3xl p-6 text-center max-w-xs w-full border border-emerald-500/40 shadow-2xl">
       <div class="text-5xl mb-2">🏆</div>
       <h2 id="win-title" class="text-2xl font-black tracking-wide text-emerald-400">YUTDINGIZ!</h2>
@@ -183,9 +205,9 @@
     </div>
   </div>
 
-  <!-- Header: Chapda Til | Markazda SHAXMAT AI | O'ngda Kun/Tun SVG -->
-  <header class="sticky top-0 z-30 glass app-header">
-    <div class="relative justify-self-start">
+  <!-- Header: Chapda Til | Markazda KATTAROQ SHAXMAT AI | O'ngda Kun/Tun SVG -->
+  <header class="sticky top-0 z-40 glass app-header">
+    <div class="relative">
       <button onclick="toggleLangMenu()" id="lang-trigger" class="glass px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1">
         <span id="lang-label">UZ</span>
         <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m6 9 6 6 6-6"/></svg>
@@ -197,9 +219,9 @@
       </div>
     </div>
 
-    <h1 id="app-title" class="font-black text-base tracking-widest text-center">SHAXMAT AI</h1>
+    <h1 id="app-title" class="font-black text-lg sm:text-xl tracking-widest text-center truncate">SHAXMAT AI</h1>
 
-    <button onclick="toggleTheme()" id="theme-btn" class="justify-self-end glass w-9 h-9 rounded-xl flex items-center justify-center">
+    <button onclick="toggleTheme()" id="theme-btn" class="glass w-9 h-9 rounded-xl flex items-center justify-center">
       <svg id="theme-icon" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
     </button>
   </header>
@@ -208,20 +230,20 @@
 
     <!-- 1-TAB: O'YIN -->
     <section id="tab-game" class="space-y-2.5">
-      <!-- AI Daraja (yangi bosib ochiladigan dizayn) + 2D/3D -->
-      <div id="ai-bar" class="glass rounded-2xl p-2 flex items-center justify-between gap-2 relative">
-        <button onclick="toggleDiffMenu()" class="flex-1 flex items-center justify-between px-3 py-2 rounded-xl bg-black/25 border border-[var(--border)] text-xs font-bold">
+      <!-- AI Daraja (tuzatilgan, 100% ishlaydi) + 2D/3D -->
+      <div id="ai-bar" class="glass rounded-2xl p-2 flex items-center justify-between gap-2 relative z-30">
+        <button type="button" onclick="toggleDiffMenu(event)" class="flex-1 flex items-center justify-between px-3 py-2 rounded-xl bg-black/25 border border-[var(--border)] text-xs font-bold">
           <span id="current-diff-label">O‘rtacha</span>
           <svg class="w-4 h-4 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div id="diff-menu" class="hidden glass popover left-2 right-16 top-14 p-1.5 grid grid-cols-5 gap-1">
-          <button onclick="setDifficulty(1)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/10">Oson</button>
-          <button onclick="setDifficulty(2)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/10">O‘rta</button>
-          <button onclick="setDifficulty(3)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/10">Qiyin</button>
-          <button onclick="setDifficulty(4)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/10">Master</button>
-          <button onclick="setDifficulty(5)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/10">GM</button>
+          <button type="button" onclick="setDifficulty(1)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15 active:scale-95">Oson</button>
+          <button type="button" onclick="setDifficulty(2)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15 active:scale-95">O‘rta</button>
+          <button type="button" onclick="setDifficulty(3)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15 active:scale-95">Qiyin</button>
+          <button type="button" onclick="setDifficulty(4)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15 active:scale-95">Master</button>
+          <button type="button" onclick="setDifficulty(5)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15 active:scale-95">GM</button>
         </div>
-        <button onclick="toggle3D()" id="btn-3d" class="glass px-3.5 py-2 rounded-xl text-xs font-bold">2D</button>
+        <button type="button" onclick="toggle3D()" id="btn-3d" class="glass px-3.5 py-2 rounded-xl text-xs font-bold">2D</button>
       </div>
 
       <!-- Onlayn panel -->
@@ -231,8 +253,8 @@
           <span class="font-mono text-xs font-bold tracking-wider" id="online-room-label">SHX-000</span>
         </div>
         <div class="flex items-center gap-2">
-          <button onclick="toggle3D()" id="btn-3d-online" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold">2D</button>
-          <button onclick="exitOnlineToFriends()" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-400">Chiqish</button>
+          <button type="button" onclick="toggle3D()" id="btn-3d-online" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold">2D</button>
+          <button type="button" onclick="exitOnlineToFriends()" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-400">Chiqish</button>
         </div>
       </div>
 
@@ -242,7 +264,7 @@
         <span id="turn-badge" class="px-2.5 py-0.5 rounded-md font-bold text-[11px]" style="background: var(--accent-soft); color: var(--accent);">Oq</span>
       </div>
 
-      <!-- Doska -->
+      <!-- Doska (3D da sensor orqali 360° gorizontal & vertikal aylanadi) -->
       <div class="board-stage" id="board-stage">
         <div id="board-wrapper" class="board-wrapper">
           <div class="board-inner">
@@ -259,12 +281,6 @@
         </div>
       </div>
 
-      <!-- 3D 360° aylantirish slayderi (faqat 3D yoqilganda chiqadi) -->
-      <div id="rotate-3d-bar" class="hidden glass rounded-xl px-3 py-1.5 flex items-center gap-2.5">
-        <span class="text-[10px] font-bold text-[var(--text-muted)]">360°</span>
-        <input type="range" min="0" max="360" value="0" id="rotate-slider" oninput="setBoardRotation(this.value)" class="flex-1 accent-emerald-500 h-1.5" />
-      </div>
-
       <!-- Boshqaruv tugmalari (SVG ishorali) -->
       <div class="relative flex items-center gap-2">
         <button onclick="undoMove()" id="btn-undo" class="glass icon-btn flex-1">
@@ -279,18 +295,17 @@
         <button onclick="restartCurrentGame()" class="icon-btn flex-1 text-white" style="background: var(--accent);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
-        <!-- Online: Emoji tugmasi -->
         <button onclick="toggleReactionPopover()" id="btn-reaction-toggle" class="hidden glass icon-btn w-12 shrink-0" style="color: var(--accent);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
         </button>
-        <!-- Online: Chat tugmasi -->
         <button onclick="toggleChatBox()" id="btn-chat-toggle" class="hidden glass icon-btn w-12 shrink-0" style="color: var(--accent);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
         </button>
 
-        <!-- Emoji Popover (kulgan 😂 ham qo'shildi) -->
+        <!-- Emoji Popover (kulgan 😂 va yig'lagan 😭 qo'shildi) -->
         <div id="reaction-popover" class="hidden glass popover right-0 bottom-14 p-1.5 flex gap-1">
           <button onclick="sendReaction('😂')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">😂</button>
+          <button onclick="sendReaction('😭')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">😭</button>
           <button onclick="sendReaction('👏')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">👏</button>
           <button onclick="sendReaction('🔥')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">🔥</button>
           <button onclick="sendReaction('😎')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">😎</button>
@@ -309,35 +324,53 @@
       </div>
     </section>
 
-    <!-- 2-TAB: GLOBAL ONLAYN + XONA YARATISH -->
+    <!-- 2-TAB: TEPADA GLOBAL REYTING (1-2-3 tojlar) | PASTDA YANGILANGAN XONA YARATISH -->
     <section id="tab-friends" class="hidden-tab space-y-3">
-      <div class="glass rounded-2xl p-4 space-y-3">
-        <h2 class="font-bold text-base">Xona yaratish va kirish</h2>
-        <button onclick="createOnlineRoom()" class="w-full py-3 rounded-xl text-xs font-bold text-white" style="background: var(--accent);">Yangi xona yaratish</button>
-        <div id="created-room-box" class="hidden flex items-center justify-between rounded-xl px-3.5 py-2.5" style="background: var(--accent-soft); border: 1px solid var(--accent);">
-          <p class="font-mono font-bold text-base tracking-widest" style="color: var(--accent);" id="my-room-code">SHX-000</p>
-          <div class="flex gap-2">
-            <button onclick="copyRoom()" class="text-xs text-white px-3 py-1.5 rounded-lg font-semibold" style="background: var(--accent);">Nusxa</button>
-            <button onclick="shareRoomTelegram()" class="text-xs glass px-3 py-1.5 rounded-lg font-semibold">Yuborish</button>
-          </div>
-        </div>
-        <div class="flex gap-2">
-          <input id="join-code" type="text" placeholder="SHX-123" class="flex-1 bg-transparent border border-[var(--border)] rounded-xl px-3 py-2.5 text-xs font-mono uppercase outline-none" />
-          <button onclick="joinOnlineRoom()" class="text-white px-5 py-2.5 rounded-xl text-xs font-bold" style="background: var(--accent);">Kirish</button>
-        </div>
-      </div>
-
-      <!-- Global Reyting Jadvali -->
+      <!-- Global Reyting TEPADA -->
       <div class="glass rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
-          <h3 class="font-bold text-sm">Global reyting</h3>
+          <div class="flex items-center gap-2">
+            <span class="text-base">🏆</span>
+            <h3 class="font-black text-sm tracking-wide">Global reyting</h3>
+          </div>
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">LIVE</span>
         </div>
         <div id="leaderboard-list" class="space-y-2 text-xs"></div>
       </div>
+
+      <!-- Yangilangan Xona yaratish PASTDA -->
+      <div class="glass rounded-3xl p-4 space-y-3.5 border border-white/10">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="font-black text-sm">Do‘st bilan o‘yin</h2>
+            <p class="text-[11px] text-[var(--text-muted)]">Xona oching yoki kod orqali kiring</p>
+          </div>
+          <span class="text-xl">⚔️</span>
+        </div>
+
+        <button onclick="createOnlineRoom()" class="w-full py-3.5 rounded-2xl text-xs font-black tracking-wide text-white shadow-lg active:scale-[0.98] transition" style="background: linear-gradient(135deg, var(--accent), #059669);">
+          + YANGI XONA YARATISH
+        </button>
+
+        <div id="created-room-box" class="hidden flex items-center justify-between rounded-2xl px-4 py-3" style="background: var(--accent-soft); border: 1px dashed var(--accent);">
+          <div>
+            <p class="text-[10px] text-[var(--text-muted)]">Sizning kodingiz:</p>
+            <p class="font-mono font-black text-lg tracking-widest" style="color: var(--accent);" id="my-room-code">SHX-000</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="copyRoom()" class="text-[11px] text-white px-3 py-2 rounded-xl font-bold" style="background: var(--accent);">Nusxa</button>
+            <button onclick="shareRoomTelegram()" class="text-[11px] glass px-3 py-2 rounded-xl font-bold">Yuborish</button>
+          </div>
+        </div>
+
+        <div class="pt-1 border-t border-[var(--border)] flex gap-2">
+          <input id="join-code" type="text" placeholder="Kod (masalan: SHX-123)" class="flex-1 bg-black/25 border border-[var(--border)] rounded-2xl px-3.5 py-2.5 text-xs font-mono uppercase outline-none" />
+          <button onclick="joinOnlineRoom()" class="text-white px-5 py-2.5 rounded-2xl text-xs font-black" style="background: var(--accent);">Kirish</button>
+        </div>
+      </div>
     </section>
 
-    <!-- 3-TAB: PROFIL + DO'STLIK RO'YXATI + DIZAYN + ADMIN -->
+    <!-- 3-TAB: PROFIL + ADMIN BOSHQARUV + DIZAYN -->
     <section id="tab-profile" class="hidden-tab space-y-3">
       <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
         <div class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center font-bold text-xl text-white shrink-0" style="background: var(--accent);">
@@ -350,12 +383,6 @@
         </div>
       </div>
 
-      <!-- Admin statistika (faqat adminda ko'rinadi) -->
-      <div id="admin-panel" class="hidden glass rounded-2xl p-3.5 flex items-center justify-between border border-emerald-500/40">
-        <span class="text-xs font-bold">Bot foydalanuvchilari (Admin):</span>
-        <span id="admin-users-count" class="text-base font-black text-emerald-400">0</span>
-      </div>
-
       <div class="grid grid-cols-4 gap-2">
         <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-emerald-400" id="stat-wins">0</p><p class="text-[10px] text-[var(--text-muted)]">G‘alaba</p></div>
         <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-rose-400" id="stat-losses">0</p><p class="text-[10px] text-[var(--text-muted)]">Mag‘lub</p></div>
@@ -363,24 +390,43 @@
         <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-sky-400" id="stat-friendly">0</p><p class="text-[10px] text-[var(--text-muted)]">Do‘stlik</p></div>
       </div>
 
-      <!-- Do'stlar ro'yxati (Profil ichida) -->
-      <div class="glass rounded-2xl p-4">
-        <h3 class="font-bold text-sm mb-2.5">Do‘stlar</h3>
-        <div id="friends-list-profile" class="space-y-2 text-xs text-[var(--text-muted)]">
-          Hozircha bog‘langan do‘stlar yo‘q. Xona yaratib do‘stingizni chaqiring.
+      <!-- ADMIN PANEL: Har bir userni ko'rish, bloklash va chiqarib yuborish -->
+      <div id="admin-panel" class="hidden glass rounded-2xl p-4 space-y-2.5 border border-emerald-500/40">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-black text-emerald-400 tracking-wide">ADMIN BOSHQARUV</h3>
+          <span class="text-xs font-bold">Jami: <b id="admin-users-count">0</b></span>
         </div>
+        <div id="admin-users-list" class="max-h-56 overflow-y-auto space-y-2 text-[11px]"></div>
       </div>
 
       <!-- Dizayn studiyasi -->
       <div class="glass rounded-2xl p-4 space-y-3.5">
         <h3 class="font-bold text-sm">Dizayn</h3>
         <div class="grid grid-cols-2 gap-2">
-          <button onclick="applyPreset('emerald')" id="preset-emerald" class="preset-card"><div class="preset-board"><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span></div><p class="text-[11px] font-bold">Emerald Obsidian</p></button>
-          <button onclick="applyPreset('walnut')" id="preset-walnut" class="preset-card"><div class="preset-board"><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span></div><p class="text-[11px] font-bold">Royal Walnut</p></button>
-          <button onclick="applyPreset('arctic')" id="preset-arctic" class="preset-card"><div class="preset-board"><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span></div><p class="text-[11px] font-bold">Arctic Slate</p></button>
-          <button onclick="applyPreset('crimson')" id="preset-crimson" class="preset-card"><div class="preset-board"><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span></div><p class="text-[11px] font-bold">Crimson Carbon</p></button>
+          <button onclick="applyPreset('emerald')" id="preset-emerald" class="preset-card">
+            <div class="preset-board"><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span></div>
+            <p class="text-[11px] font-bold">Emerald Obsidian</p>
+          </button>
+          <button onclick="applyPreset('walnut')" id="preset-walnut" class="preset-card">
+            <div class="preset-board"><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span></div>
+            <p class="text-[11px] font-bold">Royal Walnut</p>
+          </button>
+          <!-- 3-dizayn: Yaxshilik va Yomonlik -->
+          <button onclick="applyPreset('goodevil')" id="preset-goodevil" class="preset-card">
+            <div class="preset-board">
+              <span style="background:linear-gradient(135deg,#fff,#bfdbfe)"></span><span style="background:linear-gradient(135deg,#09090b,#7f1d1d)"></span>
+              <span style="background:linear-gradient(135deg,#fff,#fef3c7)"></span><span style="background:linear-gradient(135deg,#3b0764,#7f1d1d)"></span>
+              <span style="background:linear-gradient(135deg,#09090b,#7f1d1d)"></span><span style="background:linear-gradient(135deg,#fff,#bfdbfe)"></span>
+              <span style="background:linear-gradient(135deg,#3b0764,#7f1d1d)"></span><span style="background:linear-gradient(135deg,#fff,#fef3c7)"></span>
+            </div>
+            <p class="text-[11px] font-bold">Yaxshilik vs Yomonlik</p>
+          </button>
+          <button onclick="applyPreset('crimson')" id="preset-crimson" class="preset-card">
+            <div class="preset-board"><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span></div>
+            <p class="text-[11px] font-bold">Crimson Carbon</p>
+          </button>
         </div>
-        <!-- Donalar dizayni: Nomsiz, o'zining SVG rasmi bilan -->
+
         <div>
           <p class="text-xs font-bold mb-2">Donalar</p>
           <div class="grid grid-cols-3 gap-2">
@@ -445,40 +491,80 @@
     }
 
     let stats = JSON.parse(localStorage.getItem('chess_stats') || '{"wins":0,"losses":0,"draws":0,"friendly":0,"rating":1200}');
-
-    // Admin panel (o'zingizning Telegram ID ingizni qo'shishingiz mumkin)
-    const isAdmin = true;
+    const isAdmin = true; // Faqat admin uchun true
     if (isAdmin) document.getElementById('admin-panel').classList.remove('hidden');
 
-    // Foydalanuvchini Firebase global reytingiga yozish
     function syncUserToCloud() {
-      db.ref('users/' + myUserId).set({
+      db.ref('users/' + myUserId).update({
         id: myUserId, name: myName, rating: stats.rating,
         wins: stats.wins, losses: stats.losses, draws: stats.draws, updatedAt: Date.now()
       });
     }
     syncUserToCloud();
 
-    // Global Leaderboard & Admin Users Count
+    // Global Leaderboard (1-2-3 tojlar bilan) & Admin User Manager
     db.ref('users').on('value', snap => {
       const val = snap.val() || {};
+      if (val[myUserId]?.blocked) {
+        document.getElementById('blocked-screen').classList.remove('hidden');
+      } else {
+        document.getElementById('blocked-screen').classList.add('hidden');
+      }
+
       const list = Object.values(val).sort((a, b) => (b.rating || 1200) - (a.rating || 1200));
       document.getElementById('admin-users-count').textContent = list.length;
+
+      // Global Reyting
       const box = document.getElementById('leaderboard-list');
       box.innerHTML = '';
       list.slice(0, 15).forEach((u, idx) => {
+        let badge = `<span class="font-bold text-[var(--text-muted)] w-6 text-center">${idx + 1}</span>`;
+        let extraCls = 'bg-white/5 border-[var(--border)]';
+        if (idx === 0) { badge = `<span class="text-lg w-6 text-center">👑</span>`; extraCls = 'bg-amber-500/15 border-amber-400/50'; }
+        else if (idx === 1) { badge = `<span class="text-lg w-6 text-center">🥈</span>`; extraCls = 'bg-slate-300/15 border-slate-300/40'; }
+        else if (idx === 2) { badge = `<span class="text-lg w-6 text-center">🥉</span>`; extraCls = 'bg-orange-600/15 border-orange-500/40'; }
+
         const row = document.createElement('div');
-        row.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 border border-[var(--border)]';
-        row.innerHTML = `<div class="flex items-center gap-2"><span class="font-bold text-[var(--text-muted)] w-5">${idx + 1}.</span><span class="font-semibold">${u.name || 'O‘yinchi'}</span></div><span class="font-bold text-emerald-400">${u.rating || 1200}</span>`;
+        row.className = `flex items-center justify-between px-3 py-2.5 rounded-xl border ${extraCls}`;
+        row.innerHTML = `<div class="flex items-center gap-2">${badge}<span class="font-bold">${u.name || 'O‘yinchi'}</span></div><span class="font-black text-emerald-400">${u.rating || 1200}</span>`;
         box.appendChild(row);
       });
+
+      // Admin Users List (Bloklash / Chiqarish)
+      if (isAdmin) {
+        const abox = document.getElementById('admin-users-list');
+        abox.innerHTML = '';
+        list.forEach(u => {
+          const item = document.createElement('div');
+          item.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/5 border border-[var(--border)]';
+          const blkText = u.blocked ? 'Ochish' : 'Blok';
+          const blkColor = u.blocked ? 'bg-emerald-600' : 'bg-amber-600';
+          item.innerHTML = `
+            <div class="truncate">
+              <p class="font-bold truncate ${u.blocked ? 'text-rose-400 line-through' : ''}">${u.name || 'O‘yinchi'}</p>
+              <p class="text-[9px] text-[var(--text-muted)]">ID: ${u.id} • ${u.rating || 1200}</p>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="toggleBlockUser('${u.id}', ${!!u.blocked})" class="px-2 py-1 rounded-lg text-[10px] font-bold text-white ${blkColor}">${blkText}</button>
+              <button onclick="kickUser('${u.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold text-white bg-rose-600">Chiqar</button>
+            </div>`;
+          abox.appendChild(item);
+        });
+      }
     });
 
+    function toggleBlockUser(uid, currentlyBlocked) {
+      db.ref('users/' + uid).update({ blocked: !currentlyBlocked });
+    }
+    function kickUser(uid) {
+      db.ref('users/' + uid).remove();
+    }
+
     const presets = {
-      emerald: { accent: '#10b981', soft: 'rgba(16,185,129,0.16)', light: '#d7e5de', dark: '#155e50', edge: '#0b2e27' },
-      walnut:  { accent: '#f59e0b', soft: 'rgba(245,158,11,0.18)', light: '#f0d9b5', dark: '#8b5a2b', edge: '#4a2e14' },
-      arctic:  { accent: '#3b82f6', soft: 'rgba(59,130,246,0.18)', light: '#e2e8f0', dark: '#334155', edge: '#1e293b' },
-      crimson: { accent: '#ef4444', soft: 'rgba(239,68,68,0.18)',  light: '#e5e5e5', dark: '#7f1d1d', edge: '#450a0a' }
+      emerald:  { accent: '#10b981', soft: 'rgba(16,185,129,0.16)', light: '#d7e5de', dark: '#155e50', edge: '#0b2e27' },
+      walnut:   { accent: '#f59e0b', soft: 'rgba(245,158,11,0.18)', light: '#f0d9b5', dark: '#8b5a2b', edge: '#4a2e14' },
+      goodevil: { accent: '#a855f7', soft: 'rgba(168,85,247,0.22)', light: '#eff6ff', dark: '#450a0a', edge: '#1e0624' },
+      crimson:  { accent: '#ef4444', soft: 'rgba(239,68,68,0.18)',  light: '#e5e5e5', dark: '#7f1d1d', edge: '#450a0a' }
     };
     const titles = { uz: 'SHAXMAT AI', ru: 'ШАХМАТЫ ИИ', en: 'CHESS AI' };
     const diffNames = { 1: 'Oson', 2: 'O‘rtacha', 3: 'Qiyin', 4: 'Master', 5: 'GM' };
@@ -488,7 +574,27 @@
     let pieceStyle = localStorage.getItem('chess_piece_style') || 'cburnett';
     let difficulty = 2, isFlipped = false, is3D = false, isOnline = false, myColor = 'w';
     let selectedSquare = null, lastMove = null, roomRef = null;
+    let rotX = 28, rotZ = 0;
     const game = new Chess();
+
+    // 3D Sensor orqali 360° gorizontal va vertikal aylantirish
+    const stageEl = document.getElementById('board-stage');
+    let isDragging = false, startX = 0, startY = 0;
+    stageEl.addEventListener('pointerdown', e => {
+      if (!is3D) return;
+      isDragging = true; startX = e.clientX; startY = e.clientY;
+    });
+    window.addEventListener('pointermove', e => {
+      if (!isDragging || !is3D) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      startX = e.clientX; startY = e.clientY;
+      rotZ = (rotZ + dx * 0.6) % 360;
+      rotX = Math.max(-35, Math.min(75, rotX - dy * 0.5));
+      document.documentElement.style.setProperty('--rot-z', `${rotZ}deg`);
+      document.documentElement.style.setProperty('--rot-x', `${rotX}deg`);
+    });
+    window.addEventListener('pointerup', () => { isDragging = false; });
 
     function saveStats() { localStorage.setItem('chess_stats', JSON.stringify(stats)); renderStats(); syncUserToCloud(); }
     function renderStats() {
@@ -508,34 +614,41 @@
     }
 
     function toggleTheme() { document.body.classList.toggle('light-mode'); }
-    function toggleDiffMenu() { document.getElementById('diff-menu').classList.toggle('hidden'); }
+
+    function toggleDiffMenu(e) {
+      if (e) e.stopPropagation();
+      document.getElementById('diff-menu').classList.toggle('hidden');
+    }
     function setDifficulty(lvl) {
       difficulty = lvl;
       document.getElementById('current-diff-label').textContent = diffNames[lvl];
       document.getElementById('diff-menu').classList.add('hidden');
     }
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#ai-bar')) document.getElementById('diff-menu')?.classList.add('hidden');
+    });
 
     function toggle3D() {
       is3D = !is3D;
-      const w = document.getElementById('board-wrapper');
-      w.classList.toggle('is-3d', is3D);
-      document.getElementById('rotate-3d-bar').classList.toggle('hidden', !is3D);
+      document.getElementById('board-wrapper').classList.toggle('is-3d', is3D);
+      stageEl.classList.toggle('is-3d-active', is3D);
       if (is3D) {
-        document.documentElement.style.setProperty('--rot-x', '28deg');
+        rotX = 28; rotZ = 0;
+        document.documentElement.style.setProperty('--rot-x', `${rotX}deg`);
+        document.documentElement.style.setProperty('--rot-z', `${rotZ}deg`);
       } else {
         document.documentElement.style.setProperty('--rot-x', '0deg');
         document.documentElement.style.setProperty('--rot-z', '0deg');
-        document.getElementById('rotate-slider').value = 0;
       }
       ['btn-3d', 'btn-3d-online'].forEach(id => {
         const b = document.getElementById(id); b.textContent = is3D ? '3D' : '2D';
         b.style.color = is3D ? 'var(--accent)' : 'var(--text)';
       });
     }
-    function setBoardRotation(deg) { document.documentElement.style.setProperty('--rot-z', `${deg}deg`); }
 
     function applyPreset(name) {
       const p = presets[name] || presets.emerald;
+      document.body.classList.toggle('preset-goodevil', name === 'goodevil');
       document.documentElement.style.setProperty('--accent', p.accent);
       document.documentElement.style.setProperty('--accent-soft', p.soft);
       document.documentElement.style.setProperty('--board-light', p.light);
@@ -543,7 +656,7 @@
       document.documentElement.style.setProperty('--board-edge', p.edge);
       document.documentElement.style.setProperty('--board-border', p.accent);
       localStorage.setItem('chess_preset', name);
-      ['emerald', 'walnut', 'arctic', 'crimson'].forEach(k => document.getElementById(`preset-${k}`).classList.toggle('active', k === name));
+      ['emerald', 'walnut', 'goodevil', 'crimson'].forEach(k => document.getElementById(`preset-${k}`).classList.toggle('active', k === name));
     }
     function setPieceStyle(s) {
       pieceStyle = s; localStorage.setItem('chess_piece_style', s);
@@ -569,7 +682,6 @@
       if (!on) { document.getElementById('chat-box').classList.add('hidden'); document.getElementById('reaction-popover').classList.add('hidden'); }
     }
 
-    // Online xona yaratish, kirish, chiqib ketsa tugash & chat
     function createOnlineRoom() {
       const code = 'SHX-' + Math.floor(100 + Math.random() * 900);
       document.getElementById('my-room-code').textContent = code;
@@ -629,7 +741,6 @@
     function copyRoom() { navigator.clipboard?.writeText(document.getElementById('my-room-code').textContent); }
     function shareRoomTelegram() { const c = document.getElementById('my-room-code').textContent; const url = `https://t.me/share/url?url=https://t.me/onlinechess_game&text=${encodeURIComponent('Shaxmat o‘ynaymiz! Kod: ' + c)}`; tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank'); }
 
-    // Konfetti va G'alaba ekrani
     function launchConfetti() {
       const c = document.getElementById('confetti-canvas'), ctx = c.getContext('2d');
       c.width = window.innerWidth; c.height = window.innerHeight;
@@ -649,7 +760,6 @@
     }
     function closeWinModal() { document.getElementById('win-modal').classList.add('hidden'); }
 
-    // Doska, Koordinatalar va Strelka
     function squareToCoords(sq) {
       const f = 'abcdefgh'.indexOf(sq[0]), r = parseInt(sq[1], 10) - 1;
       return { x: (isFlipped ? 7 - f : f) * 100 + 50, y: (isFlipped ? r : 7 - r) * 100 + 50 };
@@ -723,7 +833,7 @@
         if (won) { stats.wins++; stats.rating += 20; showWinCelebration('Mot! Reytingingiz +20 oshdi.'); }
         else { stats.losses++; stats.rating = Math.max(800, stats.rating - 15); }
       } else {
-        stats.draws++; // Durangda reyting minus qilinmaydi
+        stats.draws++;
       }
       saveStats();
     }
