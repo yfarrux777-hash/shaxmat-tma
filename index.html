@@ -14,19 +14,20 @@
       --accent: #10b981;
       --accent-soft: rgba(16, 185, 129, 0.16);
       --bg: #070a09;
-      --surface: rgba(16, 22, 20, 0.78);
+      --surface: rgba(16, 22, 20, 0.8);
       --border: rgba(255, 255, 255, 0.08);
       --text: #f3f4f6;
       --text-muted: #94a3b8;
       --board-light: #d7e5de;
       --board-dark: #155e50;
       --board-edge: #0b2e27;
-      --board-border: rgba(16, 185, 129, 0.38);
+      --board-border: rgba(16, 185, 129, 0.4);
+      --tg-top-pad: 0px;
     }
 
     body.light-mode {
       --bg: #f1f5f9;
-      --surface: rgba(255, 255, 255, 0.86);
+      --surface: rgba(255, 255, 255, 0.88);
       --border: rgba(15, 23, 42, 0.1);
       --text: #0f172a;
       --text-muted: #475569;
@@ -37,7 +38,6 @@
     body {
       margin: 0;
       padding: 0;
-      padding-top: env(safe-area-inset-top, 0px);
       padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
       background:
         radial-gradient(circle at 85% 0%, var(--accent-soft), transparent 45%),
@@ -47,6 +47,14 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       overflow-x: hidden;
+    }
+
+    /* Fullscreen holatida Close / Minimize tugmalaridan pastda boshlanishi uchun */
+    .app-header {
+      padding-top: calc(10px + var(--tg-top-pad));
+      padding-bottom: 10px;
+      padding-left: 16px;
+      padding-right: 16px;
     }
 
     .glass {
@@ -87,13 +95,13 @@
       background: var(--accent-soft);
     }
 
-    /* Real 2D & 3D Board Stage */
+    /* Mukammallashtirilgan 2D & 3D Board Stage */
     .board-stage {
-      perspective: 950px;
+      perspective: 1100px;
       width: 100%;
       max-width: 392px;
       margin: 0 auto;
-      padding: 10px 0 18px;
+      padding: 8px 2px 18px;
     }
 
     .board-wrapper {
@@ -101,20 +109,33 @@
       width: 100%;
       aspect-ratio: 1 / 1;
       border-radius: 16px;
-      border: 2px solid var(--board-border);
-      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5);
-      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s ease;
-      transform-style: preserve-3d;
+      padding: 0;
       background: var(--board-edge);
+      border: 2px solid var(--board-border);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), padding 0.45s ease, box-shadow 0.55s ease;
+      transform-style: preserve-3d;
     }
 
     .board-wrapper.is-3d {
-      transform: rotateX(34deg) scale(0.94);
+      padding: 7px;
+      border-radius: 18px;
+      transform: rotateX(27deg) scale(0.95);
       box-shadow:
-        0 4px 0 var(--board-edge),
-        0 9px 0 var(--board-edge),
-        0 14px 0 rgba(0, 0, 0, 0.65),
-        0 38px 60px rgba(0, 0, 0, 0.72);
+        0 3px 0 rgba(255, 255, 255, 0.08) inset,
+        0 5px 0 var(--board-edge),
+        0 10px 0 var(--board-edge),
+        0 15px 0 rgba(0, 0, 0, 0.72),
+        0 34px 52px rgba(0, 0, 0, 0.68);
+    }
+
+    .board-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      overflow: visible;
+      transform-style: preserve-3d;
     }
 
     .chess-board {
@@ -123,9 +144,10 @@
       grid-template-rows: repeat(8, 1fr);
       width: 100%;
       height: 100%;
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
       transform-style: preserve-3d;
+      box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
     }
 
     #arrow-layer {
@@ -135,7 +157,7 @@
       height: 100%;
       pointer-events: none;
       z-index: 4;
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
     }
 
@@ -149,16 +171,22 @@
       position: relative;
       transform-style: preserve-3d;
     }
-    .square.light { background-color: var(--board-light); }
-    .square.dark { background-color: var(--board-dark); }
-    .square.selected { box-shadow: inset 0 0 0 3px #facc15; }
+    .square.light {
+      background-color: var(--board-light);
+      background-image: linear-gradient(145deg, rgba(255,255,255,0.14), rgba(0,0,0,0.04));
+    }
+    .square.dark {
+      background-color: var(--board-dark);
+      background-image: linear-gradient(145deg, rgba(255,255,255,0.06), rgba(0,0,0,0.14));
+    }
+    .square.selected { box-shadow: inset 0 0 0 3px rgba(250, 204, 21, 0.9); }
 
     .square.valid-dot::after {
       content: "";
       width: 24%;
       height: 24%;
-      background: rgba(255, 255, 255, 0.68);
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.45);
+      background: rgba(255, 255, 255, 0.55);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
       border-radius: 50%;
       position: absolute;
       z-index: 3;
@@ -167,33 +195,31 @@
       content: "";
       width: 82%;
       height: 82%;
-      border: 4px solid rgba(255, 255, 255, 0.9);
-      box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+      border: 3px solid rgba(255, 255, 255, 0.72);
       border-radius: 50%;
       position: absolute;
       z-index: 3;
     }
 
     .piece-img {
-      width: 86%;
-      height: 86%;
+      width: 85%;
+      height: 85%;
       object-fit: contain;
       pointer-events: none;
       z-index: 5;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), filter 0.45s ease;
-      filter: drop-shadow(0 3px 3px rgba(0, 0, 0, 0.38));
+      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), filter 0.4s ease;
+      filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
     }
 
-    /* Bo'rtib chiqqan 3D donalar */
+    /* Realistik va muvozanatli 3D donalar */
     .board-wrapper.is-3d .piece-img {
-      transform: rotateX(-34deg) translateY(-20%) scale(1.26);
+      transform: rotateX(-24deg) translateY(-13%) scale(1.13);
+      transform-origin: center bottom;
       filter:
-        drop-shadow(0 2px 0 rgba(0, 0, 0, 0.65))
-        drop-shadow(0 6px 0 rgba(0, 0, 0, 0.35))
-        drop-shadow(0 16px 8px rgba(0, 0, 0, 0.6));
+        drop-shadow(0 2px 0 rgba(0, 0, 0, 0.45))
+        drop-shadow(0 8px 6px rgba(0, 0, 0, 0.48));
     }
 
-    /* Yozuvsiz SVG icon tugmalar */
     .icon-btn {
       height: 46px;
       border-radius: 14px;
@@ -205,34 +231,30 @@
     .icon-btn:active { transform: scale(0.92); }
     .icon-btn svg { width: 20px; height: 20px; }
 
-    /* Kreativ Preset Kartochkalar */
     .preset-card {
       position: relative;
-      border-radius: 18px;
-      padding: 12px;
+      border-radius: 16px;
+      padding: 10px;
       background: rgba(255, 255, 255, 0.04);
       border: 2px solid var(--border);
       text-align: left;
-      transition: all 0.22s ease;
-      overflow: hidden;
+      transition: all 0.2s ease;
     }
     .preset-card.active {
       border-color: var(--accent);
       background: var(--accent-soft);
-      box-shadow: 0 10px 26px var(--accent-soft);
+      box-shadow: 0 8px 22px var(--accent-soft);
     }
     .preset-board {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       grid-template-rows: repeat(2, 1fr);
-      height: 46px;
-      border-radius: 10px;
+      height: 40px;
+      border-radius: 8px;
       overflow: hidden;
-      margin-bottom: 10px;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.3);
+      margin-bottom: 8px;
     }
 
-    /* Akuratniy emoji popover */
     .reaction-popover {
       position: absolute;
       right: 0;
@@ -266,8 +288,8 @@
 </head>
 <body>
 
-  <!-- Header -->
-  <header class="sticky top-0 z-30 glass px-4 py-3 flex items-center justify-between">
+  <!-- Header (Telegram Close tugmasidan pastda turishi uchun) -->
+  <header class="sticky top-0 z-30 glass app-header flex items-center justify-between">
     <div class="flex items-center gap-2.5">
       <div class="w-8 h-8 rounded-xl flex items-center justify-center" style="background: var(--accent-soft); border: 1px solid var(--accent); color: var(--accent);">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2M17.16 8.26A8.94 8.94 0 0 0 19 3H5c0 2 .6 3.84 1.62 5.38L5 19h14l-1.84-10.74Z"/></svg>
@@ -287,9 +309,9 @@
 
   <main class="max-w-md mx-auto px-3 pt-3">
 
-    <!-- 1-TAB: SHAXMAT TAXTASI (AI va ONLAYN uchun alohida ko'rinish) -->
+    <!-- 1-TAB: SHAXMAT TAXTASI (AI va ONLAYN) -->
     <section id="tab-game" class="space-y-2.5">
-      <!-- AI rejimi boshqaruvi (faqat AI rejimida chiqadi) -->
+      <!-- AI rejimi boshqaruvi -->
       <div id="ai-bar" class="glass rounded-2xl p-2 flex items-center gap-2">
         <div class="segmented flex-1">
           <button onclick="setDifficulty(1)" id="diff-1" class="seg-btn" data-i18n="easy">Oson</button>
@@ -301,7 +323,7 @@
         <button onclick="toggle3D()" id="btn-3d" class="glass px-3 py-2 rounded-xl text-xs font-bold shrink-0">2D</button>
       </div>
 
-      <!-- Onlayn rejimi boshqaruvi (faqat Online rejimida chiqadi) -->
+      <!-- Onlayn rejimi boshqaruvi -->
       <div id="online-bar" class="hidden glass rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
         <div class="flex items-center gap-2">
           <span class="w-2 h-2 rounded-full animate-pulse" style="background: var(--accent);"></span>
@@ -322,42 +344,38 @@
       <!-- Doska -->
       <div class="board-stage">
         <div id="board-wrapper" class="board-wrapper">
-          <div id="board" class="chess-board"></div>
-          <svg id="arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="none">
-            <defs>
-              <marker id="white-arrowhead" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto">
-                <polygon points="0 0, 6 3, 0 6" fill="rgba(255,255,255,0.95)" />
-              </marker>
-            </defs>
-            <g id="arrow-group"></g>
-          </svg>
+          <div class="board-inner">
+            <div id="board" class="chess-board"></div>
+            <svg id="arrow-layer" viewBox="0 0 800 800" preserveAspectRatio="none">
+              <defs>
+                <marker id="white-arrowhead" markerWidth="4.2" markerHeight="4.2" refX="3.2" refY="2.1" orient="auto">
+                  <polygon points="0 0, 4.2 2.1, 0 4.2" fill="rgba(255,255,255,0.48)" />
+                </marker>
+              </defs>
+              <g id="arrow-group"></g>
+            </svg>
+          </div>
         </div>
       </div>
 
-      <!-- Yozuvsiz toza SVG boshqaruv tugmalari + Online uchun ixcham emoji tugmasi -->
+      <!-- Yozuvsiz toza SVG boshqaruv tugmalari -->
       <div class="relative flex items-center gap-2">
-        <!-- Ortga -->
         <button onclick="undoMove()" id="btn-undo" title="Ortga" class="glass icon-btn flex-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/></svg>
         </button>
-        <!-- Aylantir -->
         <button onclick="flipBoard()" title="Aylantir" class="glass icon-btn flex-1">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
         </button>
-        <!-- Taslim bo'lish (bayroq) -->
         <button onclick="resignGame()" title="Taslim" class="glass icon-btn flex-1 text-rose-400">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/></svg>
         </button>
-        <!-- Yangi o'yin (plus/refresh) -->
         <button onclick="restartCurrentGame()" title="Yangi" class="icon-btn flex-1 text-white" style="background: var(--accent);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
         </button>
-        <!-- Faqat Online rejimda: akuratniy emoji tugmasi -->
         <button onclick="toggleReactionPopover()" id="btn-reaction-toggle" class="hidden glass icon-btn w-12 shrink-0" style="color: var(--accent);">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg>
         </button>
 
-        <!-- Akuratniy suzuvchi reaksiya paneli -->
         <div id="reaction-popover" class="hidden glass reaction-popover">
           <button onclick="sendReaction('👏')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">👏</button>
           <button onclick="sendReaction('🔥')" class="text-xl px-1.5 py-0.5 active:scale-125 transition">🔥</button>
@@ -368,7 +386,7 @@
       </div>
     </section>
 
-    <!-- 2-TAB: DO'STLAR BILAN ONLAYN -->
+    <!-- 2-TAB: ONLAYN -->
     <section id="tab-friends" class="hidden-tab space-y-3">
       <div class="glass rounded-2xl p-4 space-y-3">
         <div>
@@ -397,15 +415,45 @@
       </div>
     </section>
 
-    <!-- 3-TAB: DIZAYN STUDIYASI -->
-    <section id="tab-design" class="hidden-tab space-y-3">
+    <!-- 3-TAB: PROFIL VA DIZAYN STUDIYASI (Bitta joyda) -->
+    <section id="tab-profile" class="hidden-tab space-y-3">
+      <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center font-bold text-xl text-white shrink-0" style="background: var(--accent);">
+          <span id="profile-avatar-letter">U</span>
+          <img id="profile-avatar-img" src="" alt="" class="w-full h-full object-cover hidden" />
+        </div>
+        <div>
+          <h2 class="font-bold text-base leading-tight" id="profile-name">O‘yinchi</h2>
+          <p class="text-xs font-semibold mt-0.5" style="color: var(--accent);" id="profile-rating">Reyting: 1200</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-4 gap-2">
+        <div class="glass rounded-2xl py-3 px-1 text-center">
+          <p class="text-lg font-bold text-emerald-400" id="stat-wins">0</p>
+          <p class="text-[10px] text-[var(--text-muted)]" data-i18n="wins">G‘alaba</p>
+        </div>
+        <div class="glass rounded-2xl py-3 px-1 text-center">
+          <p class="text-lg font-bold text-rose-400" id="stat-losses">0</p>
+          <p class="text-[10px] text-[var(--text-muted)]" data-i18n="losses">Mag‘lub</p>
+        </div>
+        <div class="glass rounded-2xl py-3 px-1 text-center">
+          <p class="text-lg font-bold text-amber-400" id="stat-draws">0</p>
+          <p class="text-[10px] text-[var(--text-muted)]" data-i18n="draws">Durang</p>
+        </div>
+        <div class="glass rounded-2xl py-3 px-1 text-center">
+          <p class="text-lg font-bold text-sky-400" id="stat-friendly">0</p>
+          <p class="text-[10px] text-[var(--text-muted)]" data-i18n="friendly">Do‘stlik</p>
+        </div>
+      </div>
+
+      <!-- Dizayn studiyasi Profil ichida -->
       <div class="glass rounded-2xl p-4 space-y-3.5">
         <div class="flex items-center justify-between">
-          <h2 class="font-bold text-sm" data-i18n="design_studio">Dizayn studiyasi</h2>
+          <h3 class="font-bold text-sm" data-i18n="design_studio">Dizayn studiyasi</h3>
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">LIVE</span>
         </div>
 
-        <!-- 4 ta Kreativ Preset Atmosfera -->
         <div class="grid grid-cols-2 gap-2.5">
           <button onclick="applyPreset('emerald')" id="preset-emerald" class="preset-card">
             <div class="preset-board">
@@ -444,7 +492,6 @@
           </button>
         </div>
 
-        <!-- Donalar uslubi (jonli rasm bilan) -->
         <div class="pt-1">
           <p class="text-xs font-bold mb-2" data-i18n="piece_style">Donalar dizayni</p>
           <div class="segmented">
@@ -456,56 +503,19 @@
       </div>
     </section>
 
-    <!-- 4-TAB: PROFIL -->
-    <section id="tab-profile" class="hidden-tab space-y-3">
-      <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
-        <div class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center font-bold text-xl text-white shrink-0" style="background: var(--accent);">
-          <span id="profile-avatar-letter">U</span>
-          <img id="profile-avatar-img" src="" alt="" class="w-full h-full object-cover hidden" />
-        </div>
-        <div>
-          <h2 class="font-bold text-base leading-tight" id="profile-name">O‘yinchi</h2>
-          <p class="text-xs font-semibold mt-0.5" style="color: var(--accent);" id="profile-rating">Reyting: 1200</p>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-4 gap-2">
-        <div class="glass rounded-2xl py-3 px-1 text-center">
-          <p class="text-lg font-bold text-emerald-400" id="stat-wins">0</p>
-          <p class="text-[10px] text-[var(--text-muted)]" data-i18n="wins">G‘alaba</p>
-        </div>
-        <div class="glass rounded-2xl py-3 px-1 text-center">
-          <p class="text-lg font-bold text-rose-400" id="stat-losses">0</p>
-          <p class="text-[10px] text-[var(--text-muted)]" data-i18n="losses">Mag‘lub</p>
-        </div>
-        <div class="glass rounded-2xl py-3 px-1 text-center">
-          <p class="text-lg font-bold text-amber-400" id="stat-draws">0</p>
-          <p class="text-[10px] text-[var(--text-muted)]" data-i18n="draws">Durang</p>
-        </div>
-        <div class="glass rounded-2xl py-3 px-1 text-center">
-          <p class="text-lg font-bold text-sky-400" id="stat-friendly">0</p>
-          <p class="text-[10px] text-[var(--text-muted)]" data-i18n="friendly">Do‘stlik</p>
-        </div>
-      </div>
-    </section>
-
   </main>
 
-  <!-- 4-tab Toolbar: AI | Onlayn | Dizayn | Profil -->
-  <nav class="fixed bottom-3 left-3 right-3 max-w-md mx-auto glass rounded-2xl p-1.5 grid grid-cols-4 gap-1 z-40 shadow-2xl">
-    <button onclick="openAIMode()" id="nav-ai" class="nav-active flex flex-col items-center py-2 rounded-xl text-[10px] font-bold text-[var(--text-muted)] transition">
+  <!-- Ixcham 3-tab Toolbar: AI | Onlayn | Profil -->
+  <nav class="fixed bottom-3 left-3 right-3 max-w-md mx-auto glass rounded-2xl p-1.5 grid grid-cols-3 gap-1 z-40 shadow-2xl">
+    <button onclick="openAIMode()" id="nav-ai" class="nav-active flex flex-col items-center py-2 rounded-xl text-[11px] font-bold text-[var(--text-muted)] transition">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2M17.16 8.26A8.94 8.94 0 0 0 19 3H5c0 2 .6 3.84 1.62 5.38L5 19h14l-1.84-10.74Z"/></svg>
       <span>AI</span>
     </button>
-    <button onclick="switchTab('friends')" id="nav-friends" class="flex flex-col items-center py-2 rounded-xl text-[10px] font-bold text-[var(--text-muted)] transition">
+    <button onclick="switchTab('friends')" id="nav-friends" class="flex flex-col items-center py-2 rounded-xl text-[11px] font-bold text-[var(--text-muted)] transition">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3m-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3m0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5m8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z"/></svg>
       <span data-i18n="nav_online">Onlayn</span>
     </button>
-    <button onclick="switchTab('design')" id="nav-design" class="flex flex-col items-center py-2 rounded-xl text-[10px] font-bold text-[var(--text-muted)] transition">
-      <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-      <span data-i18n="nav_design">Dizayn</span>
-    </button>
-    <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-2 rounded-xl text-[10px] font-bold text-[var(--text-muted)] transition">
+    <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-2 rounded-xl text-[11px] font-bold text-[var(--text-muted)] transition">
       <svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12m0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8Z"/></svg>
       <span data-i18n="nav_profile">Profil</span>
     </button>
@@ -527,10 +537,28 @@
     const tg = window.Telegram?.WebApp;
     let myUserId = 'guest_' + Math.floor(Math.random() * 100000);
     let myName = 'O‘yinchi';
+
+    function applySafeTopInset() {
+      let topPx = 0;
+      if (tg) {
+        const s = tg.safeAreaInset?.top || 0;
+        const c = tg.contentSafeAreaInset?.top || 0;
+        topPx = s + c;
+        if (tg.isFullscreen && topPx < 48) topPx = 56;
+      }
+      document.documentElement.style.setProperty('--tg-top-pad', `${topPx}px`);
+    }
+
     if (tg) {
-      tg.ready(); tg.expand();
+      tg.ready();
+      tg.expand();
       if (typeof tg.requestFullscreen === 'function') { try { tg.requestFullscreen(); } catch (e) {} }
       if (typeof tg.disableVerticalSwipes === 'function') { try { tg.disableVerticalSwipes(); } catch (e) {} }
+      applySafeTopInset();
+      tg.onEvent?.('fullscreenChanged', applySafeTopInset);
+      tg.onEvent?.('safeAreaChanged', applySafeTopInset);
+      tg.onEvent?.('contentSafeAreaChanged', applySafeTopInset);
+
       const u = tg.initDataUnsafe?.user;
       if (u) {
         myUserId = String(u.id);
@@ -561,7 +589,7 @@
         create_room: "Yangi xona yaratish", copy: "Nusxa", invite: "Yuborish", join: "Kirish",
         design_studio: "Dizayn studiyasi", piece_style: "Donalar dizayni",
         wins: "G‘alaba", losses: "Mag‘lub", draws: "Durang", friendly: "Do‘stlik",
-        nav_online: "Onlayn", nav_design: "Dizayn", nav_profile: "Profil",
+        nav_online: "Onlayn", nav_profile: "Profil",
         your_turn: "Sizning yurishingiz", opp_turn: "Raqib navbati", ai_thinking: "AI o‘ylamoqda...",
         waiting: "Do‘stingiz kutilmoqda...",
         checkmate_win: "Mot! Siz yutdingiz", checkmate_lose: "Mot! Yutqazdingiz",
@@ -574,7 +602,7 @@
         create_room: "Создать комнату", copy: "Копия", invite: "Позвать", join: "Войти",
         design_studio: "Студия дизайна", piece_style: "Стиль фигур",
         wins: "Победы", losses: "Пораж.", draws: "Ничьи", friendly: "Друж.",
-        nav_online: "Онлайн", nav_design: "Дизайн", nav_profile: "Профиль",
+        nav_online: "Онлайн", nav_profile: "Профиль",
         your_turn: "Ваш ход", opp_turn: "Ход соперника", ai_thinking: "ИИ думает...",
         waiting: "Ожидание друга...",
         checkmate_win: "Мат! Вы победили", checkmate_lose: "Мат! Вы проиграли",
@@ -587,7 +615,7 @@
         create_room: "Create room", copy: "Copy", invite: "Share", join: "Join",
         design_studio: "Design Studio", piece_style: "Piece style",
         wins: "Wins", losses: "Losses", draws: "Draws", friendly: "Friend",
-        nav_online: "Online", nav_design: "Design", nav_profile: "Profile",
+        nav_online: "Online", nav_profile: "Profile",
         your_turn: "Your turn", opp_turn: "Opponent's turn", ai_thinking: "AI is thinking...",
         waiting: "Waiting for friend...",
         checkmate_win: "Checkmate! You win", checkmate_lose: "Checkmate! You lose",
@@ -610,7 +638,6 @@
     const game = new Chess();
 
     let isOnline = false;
-    let activeRoomCode = null;
     let myColor = 'w';
     let roomRef = null;
 
@@ -678,10 +705,9 @@
     }
 
     function switchTab(tab) {
-      ['game', 'friends', 'design', 'profile'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden-tab', t !== tab));
+      ['game', 'friends', 'profile'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden-tab', t !== tab));
       document.getElementById('nav-ai').classList.toggle('nav-active', tab === 'game' && !isOnline);
       document.getElementById('nav-friends').classList.toggle('nav-active', tab === 'friends' || (tab === 'game' && isOnline));
-      document.getElementById('nav-design').classList.toggle('nav-active', tab === 'design');
       document.getElementById('nav-profile').classList.toggle('nav-active', tab === 'profile');
     }
 
@@ -692,7 +718,6 @@
 
     function setModeUI(online, code = '') {
       isOnline = online;
-      activeRoomCode = online ? code : null;
       document.getElementById('ai-bar').classList.toggle('hidden', online);
       document.getElementById('online-bar').classList.toggle('hidden', !online);
       document.getElementById('online-room-label').textContent = code;
@@ -701,17 +726,13 @@
       document.getElementById('btn-undo').style.opacity = online ? '0.35' : '1';
     }
 
-    function toggleReactionPopover() {
-      document.getElementById('reaction-popover').classList.toggle('hidden');
-    }
-
+    function toggleReactionPopover() { document.getElementById('reaction-popover').classList.toggle('hidden'); }
     function sendReaction(emoji) {
       document.getElementById('reaction-popover').classList.add('hidden');
       showFloatingReaction(emoji);
       if (tg?.HapticFeedback) tg.HapticFeedback.impactOccurred('light');
       if (isOnline && roomRef) roomRef.update({ reaction: { emoji, from: myUserId, ts: Date.now() } });
     }
-
     function showFloatingReaction(emoji) {
       const el = document.createElement('div');
       el.className = 'floating-reaction';
@@ -731,7 +752,7 @@
         .then(() => {
           stats.friendly++; saveStats();
           setModeUI(true, code);
-          listenToRoom(code);
+          listenToRoom();
           switchTab('game');
           renderBoard();
         });
@@ -753,7 +774,7 @@
           stats.friendly++; saveStats();
         }
         setModeUI(true, code);
-        listenToRoom(code);
+        listenToRoom();
         switchTab('game');
       });
     }
@@ -782,7 +803,6 @@
       game.reset(); selectedSquare = null; lastMove = null;
       renderBoard();
     }
-
     function exitOnlineToFriends() { exitOnlineSilent(); switchTab('friends'); }
     function copyRoom() { const c = document.getElementById('my-room-code').textContent; navigator.clipboard?.writeText(c); if (tg?.showAlert) tg.showAlert(`Kod: ${c}`); }
     function shareRoomTelegram() {
@@ -802,16 +822,19 @@
       return { x: (isFlipped ? 7 - file : file) * 100 + 50, y: (isFlipped ? rank : 7 - rank) * 100 + 50 };
     }
 
+    /* Ingichka, kichik uchli shaffof oq strelka */
     function drawLastMoveArrow() {
       const g = document.getElementById('arrow-group');
       g.innerHTML = '';
       if (!lastMove?.from || !lastMove?.to) return;
       const s = squareToCoords(lastMove.from), e = squareToCoords(lastMove.to);
       const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', s.x); line.setAttribute('y1', s.y); line.setAttribute('x2', e.x); line.setAttribute('y2', e.y);
-      line.setAttribute('stroke', 'rgba(255,255,255,0.92)'); line.setAttribute('stroke-width', '14');
-      line.setAttribute('stroke-linecap', 'round'); line.setAttribute('marker-end', 'url(#white-arrowhead)');
-      line.setAttribute('style', 'filter: drop-shadow(0 2px 4px rgba(0,0,0,0.55));');
+      line.setAttribute('x1', s.x); line.setAttribute('y1', s.y);
+      line.setAttribute('x2', e.x); line.setAttribute('y2', e.y);
+      line.setAttribute('stroke', 'rgba(255,255,255,0.45)');
+      line.setAttribute('stroke-width', '7');
+      line.setAttribute('stroke-linecap', 'round');
+      line.setAttribute('marker-end', 'url(#white-arrowhead)');
       g.appendChild(line);
     }
 
