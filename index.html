@@ -97,10 +97,7 @@
     #board-3d-container {
       width: 100%; aspect-ratio: 1 / 1; max-width: 400px;
       margin: 0 auto; border-radius: 0; overflow: hidden;
-      border: none;
-      background: transparent;
-      touch-action: none;
-      position: relative;
+      border: none; background: transparent; touch-action: none; position: relative;
     }
     #board-3d-container canvas { display: block; width: 100% !important; height: 100% !important; }
 
@@ -118,7 +115,6 @@
 
     .popover { position: absolute; z-index: 60; border-radius: 14px; box-shadow: 0 12px 32px rgba(0,0,0,0.65); }
 
-    /* Sekinroq emoji animatsiyasi (3.2 sekund) */
     .floating-reaction {
       position: fixed; left: 50%; bottom: 165px; transform: translateX(-50%);
       font-size: 56px; pointer-events: none; z-index: 75;
@@ -131,27 +127,21 @@
       100% { opacity: 0; transform: translate(-50%, -175px) scale(0.88); }
     }
 
-    #toast-banner {
-      position: fixed; top: calc(74px + var(--tg-top-pad)); left: 50%; transform: translateX(-50%);
-      z-index: 95; transition: opacity 0.3s ease;
-    }
-
+    #toast-banner { position: fixed; top: calc(74px + var(--tg-top-pad)); left: 50%; transform: translateX(-50%); z-index: 95; }
     #confetti-canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 90; }
     .hidden-tab { display: none !important; }
   </style>
 </head>
 <body>
   <canvas id="confetti-canvas"></canvas>
-
-  <!-- Toast Bildirishnoma (Raqib kirdi / chiqdi / do'stlik) -->
   <div id="toast-banner" class="hidden glass px-4 py-2.5 rounded-2xl text-xs font-bold shadow-2xl border border-emerald-500/40 whitespace-nowrap"></div>
 
   <!-- Bloklangan foydalanuvchi ekrani -->
   <div id="blocked-screen" class="hidden fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-6 text-center">
     <div class="glass rounded-3xl p-6 max-w-xs w-full border border-rose-500/40">
       <div class="text-5xl mb-3">⛔</div>
-      <h2 class="text-xl font-black text-rose-400">Kirish bloklangan</h2>
-      <p class="text-xs text-[var(--text-muted)] mt-2">Siz admin tomonidan bloklangansiz.</p>
+      <h2 id="txt-blocked-title" class="text-xl font-black text-rose-400">Kirish bloklangan</h2>
+      <p id="txt-blocked-desc" class="text-xs text-[var(--text-muted)] mt-2">Siz admin tomonidan bloklangansiz.</p>
     </div>
   </div>
 
@@ -159,11 +149,11 @@
   <div id="friend-req-modal" class="hidden fixed inset-0 z-[85] flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
     <div class="glass rounded-3xl p-5 text-center max-w-xs w-full border border-sky-500/40 shadow-2xl space-y-3">
       <div class="text-4xl">🤝</div>
-      <h3 class="font-black text-base">Do‘stlashish taklifi</h3>
-      <p id="friend-req-text" class="text-xs text-[var(--text-muted)]">Raqib siz bilan do‘stlashmoqchi.</p>
+      <h3 id="txt-freq-title" class="font-black text-base">Do‘stlashish taklifi</h3>
+      <p id="friend-req-text" class="text-xs text-[var(--text-muted)]"></p>
       <div class="flex gap-2 pt-1">
-        <button onclick="respondFriendReq(false)" class="flex-1 py-2.5 rounded-xl glass text-xs font-bold text-rose-400">Rad etish</button>
-        <button onclick="respondFriendReq(true)" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white" style="background: var(--accent);">Qabul qilish</button>
+        <button id="txt-freq-decline" onclick="respondFriendReq(false)" class="flex-1 py-2.5 rounded-xl glass text-xs font-bold text-rose-400">Rad etish</button>
+        <button id="txt-freq-accept" onclick="respondFriendReq(true)" class="flex-1 py-2.5 rounded-xl text-xs font-bold text-white" style="background: var(--accent);">Qabul qilish</button>
       </div>
     </div>
   </div>
@@ -173,8 +163,8 @@
     <div class="glass rounded-3xl p-6 text-center max-w-xs w-full border border-emerald-500/40 shadow-2xl">
       <div id="win-emoji" class="text-5xl mb-2">🏆</div>
       <h2 id="win-title" class="text-2xl font-black tracking-wide text-emerald-400">YUTDINGIZ!</h2>
-      <p id="win-subtitle" class="text-xs text-[var(--text-muted)] mt-1 mb-5">Ajoyib o‘yin! Reytingingiz oshdi.</p>
-      <button onclick="closeWinModal()" class="w-full py-3 rounded-xl font-bold text-white text-sm" style="background: var(--accent);">Davom etish</button>
+      <p id="win-subtitle" class="text-xs text-[var(--text-muted)] mt-1 mb-5"></p>
+      <button id="txt-continue" onclick="closeWinModal()" class="w-full py-3 rounded-xl font-bold text-white text-sm" style="background: var(--accent);">Davom etish</button>
     </div>
   </div>
 
@@ -207,11 +197,11 @@
           <svg class="w-4 h-4 text-[var(--text-muted)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>
         </button>
         <div id="diff-menu" class="hidden glass popover left-2 right-16 top-14 p-1.5 grid grid-cols-5 gap-1">
-          <button type="button" onclick="setDifficulty(1)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15">Oson</button>
-          <button type="button" onclick="setDifficulty(2)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15">O‘rta</button>
-          <button type="button" onclick="setDifficulty(3)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15">Qiyin</button>
-          <button type="button" onclick="setDifficulty(4)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15">Master</button>
-          <button type="button" onclick="setDifficulty(5)" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15">GM</button>
+          <button type="button" onclick="setDifficulty(1)" id="diff-1" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15">Oson</button>
+          <button type="button" onclick="setDifficulty(2)" id="diff-2" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15">O‘rta</button>
+          <button type="button" onclick="setDifficulty(3)" id="diff-3" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15">Qiyin</button>
+          <button type="button" onclick="setDifficulty(4)" id="diff-4" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15">Master</button>
+          <button type="button" onclick="setDifficulty(5)" id="diff-5" class="py-2 rounded-lg text-[10px] font-bold hover:bg-white/15">GM</button>
         </div>
         <button type="button" onclick="toggle3D()" id="btn-3d" class="glass px-3.5 py-2 rounded-xl text-xs font-bold">2D</button>
       </div>
@@ -222,9 +212,9 @@
           <span class="font-mono text-xs font-bold tracking-wider" id="online-room-label">SHX-000</span>
         </div>
         <div class="flex items-center gap-1.5">
-          <button type="button" onclick="sendFriendRequest()" title="Do'stlashish" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold text-sky-400">🤝+</button>
+          <button type="button" onclick="sendFriendRequest()" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold text-sky-400">🤝+</button>
           <button type="button" onclick="toggle3D()" id="btn-3d-online" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold">2D</button>
-          <button type="button" onclick="exitOnlineToFriends()" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-400">Chiqish</button>
+          <button type="button" onclick="exitOnlineToFriends()" id="txt-exit-room" class="glass px-2.5 py-1 rounded-lg text-[11px] font-bold text-rose-400">Chiqish</button>
         </div>
       </div>
 
@@ -284,7 +274,7 @@
         <div id="chat-messages" class="max-h-32 overflow-y-auto space-y-1.5 text-xs"></div>
         <div class="flex gap-2">
           <input id="chat-input" type="text" placeholder="Xabar yozing..." class="flex-1 bg-black/25 border border-[var(--border)] rounded-xl px-3 py-2 text-xs outline-none" />
-          <button onclick="sendChat()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background: var(--accent);">Yuborish</button>
+          <button id="txt-send" onclick="sendChat()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-white" style="background: var(--accent);">Yuborish</button>
         </div>
       </div>
     </section>
@@ -293,7 +283,7 @@
     <section id="tab-friends" class="hidden-tab space-y-3">
       <div class="glass rounded-2xl p-4">
         <div class="flex items-center justify-between mb-3">
-          <div class="flex items-center gap-2"><span class="text-base">🏆</span><h3 class="font-black text-sm tracking-wide">Global reyting</h3></div>
+          <div class="flex items-center gap-2"><span class="text-base">🏆</span><h3 id="txt-global-lb" class="font-black text-sm tracking-wide">Global reyting</h3></div>
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-md" style="background: var(--accent-soft); color: var(--accent);">LIVE</span>
         </div>
         <div id="leaderboard-list" class="space-y-2 text-xs"></div>
@@ -302,27 +292,27 @@
       <div class="glass rounded-3xl p-4 space-y-3.5 border border-white/10">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="font-black text-sm">Do‘st bilan o‘yin</h2>
-            <p class="text-[11px] text-[var(--text-muted)]">Xona oching yoki kod orqali kiring</p>
+            <h2 id="txt-play-friend" class="font-black text-sm">Do‘st bilan o‘yin</h2>
+            <p id="txt-play-friend-sub" class="text-[11px] text-[var(--text-muted)]">Xona oching yoki kod orqali kiring</p>
           </div>
           <span class="text-xl">⚔️</span>
         </div>
-        <button onclick="createOnlineRoom()" class="w-full py-3.5 rounded-2xl text-xs font-black tracking-wide text-white shadow-lg" style="background: linear-gradient(135deg, var(--accent), #059669);">+ YANGI XONA YARATISH</button>
+        <button id="txt-create-room" onclick="createOnlineRoom()" class="w-full py-3.5 rounded-2xl text-xs font-black tracking-wide text-white shadow-lg" style="background: linear-gradient(135deg, var(--accent), #059669);">+ YANGI XONA YARATISH</button>
         <div id="created-room-box" class="hidden flex items-center justify-between rounded-2xl px-4 py-3" style="background: var(--accent-soft); border: 1px dashed var(--accent);">
-          <div><p class="text-[10px] text-[var(--text-muted)]">Sizning kodingiz:</p><p class="font-mono font-black text-lg tracking-widest" style="color: var(--accent);" id="my-room-code">SHX-000</p></div>
+          <div><p id="txt-your-code" class="text-[10px] text-[var(--text-muted)]">Sizning kodingiz:</p><p class="font-mono font-black text-lg tracking-widest" style="color: var(--accent);" id="my-room-code">SHX-000</p></div>
           <div class="flex gap-1.5">
-            <button onclick="copyRoom()" class="text-[11px] text-white px-3 py-2 rounded-xl font-bold" style="background: var(--accent);">Nusxa</button>
-            <button onclick="shareRoomTelegram()" class="text-[11px] glass px-3 py-2 rounded-xl font-bold">Yuborish</button>
+            <button id="txt-copy" onclick="copyRoom()" class="text-[11px] text-white px-3 py-2 rounded-xl font-bold" style="background: var(--accent);">Nusxa</button>
+            <button id="txt-share" onclick="shareRoomTelegram()" class="text-[11px] glass px-3 py-2 rounded-xl font-bold">Yuborish</button>
           </div>
         </div>
         <div class="pt-1 border-t border-[var(--border)] flex gap-2">
           <input id="join-code" type="text" placeholder="Kod (masalan: SHX-123)" class="flex-1 bg-black/25 border border-[var(--border)] rounded-2xl px-3.5 py-2.5 text-xs font-mono uppercase outline-none" />
-          <button onclick="joinOnlineRoom()" class="text-white px-5 py-2.5 rounded-2xl text-xs font-black" style="background: var(--accent);">Kirish</button>
+          <button id="txt-join" onclick="joinOnlineRoom()" class="text-white px-5 py-2.5 rounded-2xl text-xs font-black" style="background: var(--accent);">Kirish</button>
         </div>
       </div>
     </section>
 
-    <!-- 3-TAB: PROFIL -> STATISTIKA -> DO'STLAR RO'YXATI -> DIZAYN -> ADMIN -->
+    <!-- 3-TAB: PROFIL -> STATISTIKA -> DIZAYN -> MENING DO'STLARIM -> ADMIN -->
     <section id="tab-profile" class="hidden-tab space-y-3">
       <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
         <div class="w-14 h-14 rounded-2xl overflow-hidden flex items-center justify-center font-bold text-xl text-white shrink-0" style="background: var(--accent);">
@@ -336,32 +326,23 @@
       </div>
 
       <div class="grid grid-cols-4 gap-2">
-        <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-emerald-400" id="stat-wins">0</p><p class="text-[10px] text-[var(--text-muted)]">G‘alaba</p></div>
-        <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-rose-400" id="stat-losses">0</p><p class="text-[10px] text-[var(--text-muted)]">Mag‘lub</p></div>
-        <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-amber-400" id="stat-draws">0</p><p class="text-[10px] text-[var(--text-muted)]">Durang</p></div>
-        <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-sky-400" id="stat-friendly">0</p><p class="text-[10px] text-[var(--text-muted)]">Do‘stlar</p></div>
+        <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-emerald-400" id="stat-wins">0</p><p id="txt-stat-wins" class="text-[10px] text-[var(--text-muted)]">G‘alaba</p></div>
+        <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-rose-400" id="stat-losses">0</p><p id="txt-stat-losses" class="text-[10px] text-[var(--text-muted)]">Mag‘lub</p></div>
+        <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-amber-400" id="stat-draws">0</p><p id="txt-stat-draws" class="text-[10px] text-[var(--text-muted)]">Durang</p></div>
+        <div class="glass rounded-2xl py-3 px-1 text-center"><p class="text-lg font-bold text-sky-400" id="stat-friendly">0</p><p id="txt-stat-friends" class="text-[10px] text-[var(--text-muted)]">Do‘stlar</p></div>
       </div>
 
-      <!-- Do'stlar ro'yxati (Kimlar bilan do'stlashganligi va soni) -->
-      <div class="glass rounded-2xl p-4 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-sm">Mening do‘stlarim</h3>
-          <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-sky-500/20 text-sky-400" id="friends-count-badge">0</span>
-        </div>
-        <div id="friends-list-profile" class="space-y-1.5 text-xs text-[var(--text-muted)]">Hozircha do‘stlar yo‘q.</div>
-      </div>
-
+      <!-- DIZAYN -->
       <div class="glass rounded-2xl p-4 space-y-3.5">
-        <h3 class="font-bold text-sm">Dizayn</h3>
+        <h3 id="txt-design" class="font-bold text-sm">Dizayn</h3>
         <div class="grid grid-cols-2 gap-2">
           <button onclick="applyPreset('emerald')" id="preset-emerald" class="preset-card"><div class="preset-board"><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span><span style="background:#155e50"></span><span style="background:#d7e5de"></span></div><p class="text-[11px] font-bold">Emerald Obsidian</p></button>
           <button onclick="applyPreset('walnut')" id="preset-walnut" class="preset-card"><div class="preset-board"><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span><span style="background:#8b5a2b"></span><span style="background:#f0d9b5"></span></div><p class="text-[11px] font-bold">Royal Walnut</p></button>
           <button onclick="applyPreset('arctic')" id="preset-arctic" class="preset-card"><div class="preset-board"><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span><span style="background:#334155"></span><span style="background:#e2e8f0"></span></div><p class="text-[11px] font-bold">Arctic Slate</p></button>
           <button onclick="applyPreset('crimson')" id="preset-crimson" class="preset-card"><div class="preset-board"><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span><span style="background:#7f1d1d"></span><span style="background:#e5e5e5"></span></div><p class="text-[11px] font-bold">Crimson Carbon</p></button>
         </div>
-
         <div>
-          <p class="text-xs font-bold mb-2">Donalar</p>
+          <p id="txt-pieces" class="text-xs font-bold mb-2">Donalar</p>
           <div class="grid grid-cols-3 gap-2">
             <button onclick="setPieceStyle('cburnett')" id="ps-cburnett" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/wN.svg" alt=""></button>
             <button onclick="setPieceStyle('maestro')" id="ps-maestro" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/maestro/wN.svg" alt=""></button>
@@ -373,11 +354,23 @@
         </div>
       </div>
 
+      <!-- MENING DO'STLARIM (DIZAYN PASTIDA, CHIROYLI KARTALARDA) -->
+      <div class="glass rounded-3xl p-4 space-y-3 border border-sky-500/20">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="w-8 h-8 rounded-xl bg-sky-500/20 text-sky-400 flex items-center justify-center text-sm">🤝</span>
+            <h3 id="txt-my-friends" class="font-black text-sm tracking-wide">Mening do‘stlarim</h3>
+          </div>
+          <span class="text-xs font-black px-2.5 py-1 rounded-xl bg-sky-500/20 text-sky-400" id="friends-count-badge">0</span>
+        </div>
+        <div id="friends-list-profile" class="space-y-2 text-xs"></div>
+      </div>
+
       <!-- ADMIN PANEL FAQAT GLAVNIY (ADMIN_IDS) DA CHIQADI -->
       <div id="admin-panel" class="hidden glass rounded-2xl p-4 space-y-2.5 border border-emerald-500/40">
         <div class="flex items-center justify-between">
-          <h3 class="text-xs font-black text-emerald-400 tracking-wide">ADMIN BOSHQARUV</h3>
-          <span class="text-xs font-bold">Jami: <b id="admin-users-count">0</b></span>
+          <h3 id="txt-admin-title" class="text-xs font-black text-emerald-400 tracking-wide">ADMIN BOSHQARUV</h3>
+          <span class="text-xs font-bold"><span id="txt-admin-total">Jami:</span> <b id="admin-users-count">0</b></span>
         </div>
         <div id="admin-users-list" class="max-h-56 overflow-y-auto space-y-2 text-[11px]"></div>
       </div>
@@ -385,9 +378,9 @@
   </main>
 
   <nav class="fixed bottom-3 left-3 right-3 max-w-md mx-auto glass rounded-2xl p-1.5 grid grid-cols-3 gap-1 z-40 shadow-2xl">
-    <button onclick="openAIMode()" id="nav-ai" class="nav-active flex flex-col items-center py-2 rounded-xl text-[11px] font-bold text-[var(--text-muted)]"><svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2M17.16 8.26A8.94 8.94 0 0 0 19 3H5c0 2 .6 3.84 1.62 5.38L5 19h14l-1.84-10.74Z"/></svg><span>AI</span></button>
-    <button onclick="switchTab('friends')" id="nav-friends" class="flex flex-col items-center py-2 rounded-xl text-[11px] font-bold text-[var(--text-muted)]"><svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3m-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3m0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5m8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z"/></svg><span>Onlayn</span></button>
-    <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-2 rounded-xl text-[11px] font-bold text-[var(--text-muted)]"><svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12m0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8Z"/></svg><span>Profil</span></button>
+    <button onclick="openAIMode()" id="nav-ai" class="nav-active flex flex-col items-center py-2 rounded-xl text-[11px] font-bold text-[var(--text-muted)]"><svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M19 22H5v-2h14v2M17.16 8.26A8.94 8.94 0 0 0 19 3H5c0 2 .6 3.84 1.62 5.38L5 19h14l-1.84-10.74Z"/></svg><span id="txt-nav-ai">AI</span></button>
+    <button onclick="switchTab('friends')" id="nav-friends" class="flex flex-col items-center py-2 rounded-xl text-[11px] font-bold text-[var(--text-muted)]"><svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5s-3 1.34-3 3 1.34 3 3 3m-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3m0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5m8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5Z"/></svg><span id="txt-nav-online">Onlayn</span></button>
+    <button onclick="switchTab('profile')" id="nav-profile" class="flex flex-col items-center py-2 rounded-xl text-[11px] font-bold text-[var(--text-muted)]"><svg class="w-5 h-5 mb-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12m0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8Z"/></svg><span id="txt-nav-profile">Profil</span></button>
   </nav>
 
   <script>
@@ -406,6 +399,63 @@
     // FAQAT GLAVNIY (ADMIN) TELEGRAM ID'LARINI SHU YERGA YOZING
     const ADMIN_IDS = ['6033060623'];
     let isAdmin = false;
+
+    const i18n = {
+      uz: {
+        title: 'SHAXMAT AI', navAI: 'AI', navOnline: 'Onlayn', navProfile: 'Profil',
+        diff: ['Oson', 'O‘rtacha', 'Qiyin', 'Master', 'GM'],
+        diffShort: ['Oson', 'O‘rta', 'Qiyin', 'Master', 'GM'],
+        yourTurn: 'Sizning yurishingiz', oppTurn: 'Raqib navbati', aiThink: 'AI o‘ylamoqda...',
+        white: 'Oq', black: 'Qora', exit: 'Chiqish', send: 'Yuborish', chatPh: 'Xabar yozing...',
+        globalLb: 'Global reyting', playFriend: 'Do‘st bilan o‘yin', playFriendSub: 'Xona oching yoki kod orqali kiring',
+        createRoom: '+ YANGI XONA YARATISH', yourCode: 'Sizning kodingiz:', copy: 'Nusxa', share: 'Yuborish',
+        joinPh: 'Kod (masalan: SHX-123)', join: 'Kirish',
+        rating: 'Reyting', wins: 'G‘alaba', losses: 'Mag‘lub', draws: 'Durang', friends: 'Do‘stlar',
+        design: 'Dizayn', pieces: 'Donalar', myFriends: 'Mening do‘stlarim',
+        noFriends: 'Hozircha do‘stlar yo‘q. Onlayn o‘yinda 🤝+ bosing!',
+        adminTitle: 'ADMIN BOSHQARUV', adminTotal: 'Jami:', block: 'Blok', unblock: 'Ochish', kick: 'Chiqar',
+        blockedTitle: 'Kirish bloklangan', blockedDesc: 'Siz admin tomonidan bloklangansiz.',
+        freqTitle: 'Do‘stlashish taklifi', freqDecline: 'Rad etish', freqAccept: 'Qabul qilish',
+        continue: 'Davom etish', wonTitle: 'YUTDINGIZ!', lostTitle: 'YUTQAZDINGIZ!', drawTitle: 'DURANG!',
+        player: 'O‘yinchi'
+      },
+      ru: {
+        title: 'ШАХМАТЫ ИИ', navAI: 'ИИ', navOnline: 'Онлайн', navProfile: 'Профиль',
+        diff: ['Легко', 'Средне', 'Сложно', 'Мастер', 'ГМ'],
+        diffShort: ['Легко', 'Сред.', 'Сложно', 'Маст.', 'ГМ'],
+        yourTurn: 'Ваш ход', oppTurn: 'Ход соперника', aiThink: 'ИИ думает...',
+        white: 'Белые', black: 'Чёрные', exit: 'Выйти', send: 'Отправить', chatPh: 'Напишите сообщение...',
+        globalLb: 'Глобальный рейтинг', playFriend: 'Игра с другом', playFriendSub: 'Создайте комнату или введите код',
+        createRoom: '+ СОЗДАТЬ КОМНАТУ', yourCode: 'Ваш код:', copy: 'Копия', share: 'Поделиться',
+        joinPh: 'Код (напр: SHX-123)', join: 'Войти',
+        rating: 'Рейтинг', wins: 'Победы', losses: 'Пораж.', draws: 'Ничьи', friends: 'Друзья',
+        design: 'Дизайн', pieces: 'Фигуры', myFriends: 'Мои друзья',
+        noFriends: 'Пока нет друзей. Нажмите 🤝+ в онлайн-игре!',
+        adminTitle: 'АДМИН ПАНЕЛЬ', adminTotal: 'Всего:', block: 'Блок', unblock: 'Разбл.', kick: 'Убрать',
+        blockedTitle: 'Доступ запрещён', blockedDesc: 'Вы заблокированы администратором.',
+        freqTitle: 'Запрос в друзья', freqDecline: 'Отклонить', freqAccept: 'Принять',
+        continue: 'Продолжить', wonTitle: 'ПОБЕДА!', lostTitle: 'ПОРАЖЕНИЕ!', drawTitle: 'НИЧЬЯ!',
+        player: 'Игрок'
+      },
+      en: {
+        title: 'CHESS AI', navAI: 'AI', navOnline: 'Online', navProfile: 'Profile',
+        diff: ['Easy', 'Medium', 'Hard', 'Master', 'GM'],
+        diffShort: ['Easy', 'Med', 'Hard', 'Master', 'GM'],
+        yourTurn: 'Your turn', oppTurn: 'Opponent turn', aiThink: 'AI thinking...',
+        white: 'White', black: 'Black', exit: 'Exit', send: 'Send', chatPh: 'Write a message...',
+        globalLb: 'Global Ranking', playFriend: 'Play with Friend', playFriendSub: 'Create a room or join with code',
+        createRoom: '+ CREATE ROOM', yourCode: 'Your code:', copy: 'Copy', share: 'Share',
+        joinPh: 'Code (e.g. SHX-123)', join: 'Join',
+        rating: 'Rating', wins: 'Wins', losses: 'Losses', draws: 'Draws', friends: 'Friends',
+        design: 'Design', pieces: 'Pieces', myFriends: 'My Friends',
+        noFriends: 'No friends yet. Tap 🤝+ in online mode!',
+        adminTitle: 'ADMIN PANEL', adminTotal: 'Total:', block: 'Block', unblock: 'Unblock', kick: 'Kick',
+        blockedTitle: 'Access Blocked', blockedDesc: 'You have been blocked by admin.',
+        freqTitle: 'Friend Request', freqDecline: 'Decline', freqAccept: 'Accept',
+        continue: 'Continue', wonTitle: 'YOU WON!', lostTitle: 'YOU LOST!', drawTitle: 'DRAW!',
+        player: 'Player'
+      }
+    };
 
     const tg = window.Telegram?.WebApp;
     let myUserId = 'guest_' + Math.floor(Math.random() * 100000);
@@ -436,8 +486,7 @@
       tg.onEvent?.('fullscreenChanged', applySafeTopInset);
       const u = tg.initDataUnsafe?.user;
       if (u) {
-        myUserId = String(u.id);
-        myName = u.first_name || 'O‘yinchi';
+        myUserId = String(u.id); myName = u.first_name || 'O‘yinchi';
         isAdmin = ADMIN_IDS.includes(myUserId);
         document.getElementById('admin-panel').classList.toggle('hidden', !isAdmin);
         document.getElementById('profile-name').textContent = myName;
@@ -451,7 +500,55 @@
     }
 
     let stats = JSON.parse(localStorage.getItem('chess_stats') || '{"wins":0,"losses":0,"draws":0,"rating":1200}');
-    let myFriends = JSON.parse(localStorage.getItem('chess_friends') || '[]'); // [{id, name}]
+    let myFriends = JSON.parse(localStorage.getItem('chess_friends') || '[]');
+    let currentLang = localStorage.getItem('chess_lang') || 'uz';
+    let pieceStyle = localStorage.getItem('chess_piece_style') || 'cburnett';
+    let difficulty = 2, isFlipped = false, is3D = false, isOnline = false, myColor = 'w';
+    let selectedSquare = null, lastMove = null, roomRef = null, gameOverShown = false;
+    const game = new Chess();
+
+    function T() { return i18n[currentLang] || i18n.uz; }
+
+    function applyTranslations() {
+      const t = T();
+      document.getElementById('lang-label').textContent = currentLang.toUpperCase();
+      document.getElementById('app-title').textContent = t.title;
+      document.getElementById('txt-nav-ai').textContent = t.navAI;
+      document.getElementById('txt-nav-online').textContent = t.navOnline;
+      document.getElementById('txt-nav-profile').textContent = t.navProfile;
+      document.getElementById('current-diff-label').textContent = t.diff[difficulty - 1];
+      for (let i = 1; i <= 5; i++) document.getElementById(`diff-${i}`).textContent = t.diffShort[i - 1];
+      document.getElementById('txt-exit-room').textContent = t.exit;
+      document.getElementById('txt-send').textContent = t.send;
+      document.getElementById('chat-input').placeholder = t.chatPh;
+      document.getElementById('txt-global-lb').textContent = t.globalLb;
+      document.getElementById('txt-play-friend').textContent = t.playFriend;
+      document.getElementById('txt-play-friend-sub').textContent = t.playFriendSub;
+      document.getElementById('txt-create-room').textContent = t.createRoom;
+      document.getElementById('txt-your-code').textContent = t.yourCode;
+      document.getElementById('txt-copy').textContent = t.copy;
+      document.getElementById('txt-share').textContent = t.share;
+      document.getElementById('join-code').placeholder = t.joinPh;
+      document.getElementById('txt-join').textContent = t.join;
+      document.getElementById('txt-stat-wins').textContent = t.wins;
+      document.getElementById('txt-stat-losses').textContent = t.losses;
+      document.getElementById('txt-stat-draws').textContent = t.draws;
+      document.getElementById('txt-stat-friends').textContent = t.friends;
+      document.getElementById('txt-design').textContent = t.design;
+      document.getElementById('txt-pieces').textContent = t.pieces;
+      document.getElementById('txt-my-friends').textContent = t.myFriends;
+      document.getElementById('txt-admin-title').textContent = t.adminTitle;
+      document.getElementById('txt-admin-total').textContent = t.adminTotal;
+      document.getElementById('txt-blocked-title').textContent = t.blockedTitle;
+      document.getElementById('txt-blocked-desc').textContent = t.blockedDesc;
+      document.getElementById('txt-freq-title').textContent = t.freqTitle;
+      document.getElementById('txt-freq-decline').textContent = t.freqDecline;
+      document.getElementById('txt-freq-accept').textContent = t.freqAccept;
+      document.getElementById('txt-continue').textContent = t.continue;
+      document.getElementById('profile-rating').textContent = `${t.rating}: ${stats.rating}`;
+      updateStatus();
+      renderFriendsList();
+    }
 
     function syncUserToCloud() {
       db.ref('users/' + myUserId).update({
@@ -466,37 +563,43 @@
       document.getElementById('friends-count-badge').textContent = myFriends.length;
       document.getElementById('stat-friendly').textContent = myFriends.length;
       if (!myFriends.length) {
-        box.innerHTML = '<p class="text-[var(--text-muted)]">Hozircha do‘stlar yo‘q. Online o‘yinda 🤝+ bosing!</p>';
+        box.innerHTML = `<div class="rounded-2xl bg-white/5 border border-[var(--border)] p-4 text-center text-[11px] text-[var(--text-muted)]">${T().noFriends}</div>`;
         return;
       }
       box.innerHTML = '';
       myFriends.forEach(f => {
+        const ch = (f.name || 'U')[0].toUpperCase();
         const div = document.createElement('div');
-        div.className = 'flex items-center justify-between px-3 py-2 rounded-xl bg-white/5 border border-[var(--border)]';
-        div.innerHTML = `<span class="font-bold text-[var(--text)]">🤝 ${f.name}</span><span class="text-[10px] text-[var(--text-muted)]">ID: ${f.id}</span>`;
+        div.className = 'flex items-center justify-between p-2.5 rounded-2xl bg-gradient-to-r from-sky-500/10 to-emerald-500/5 border border-white/10';
+        div.innerHTML = `
+          <div class="flex items-center gap-2.5">
+            <div class="w-9 h-9 rounded-xl bg-sky-500/25 text-sky-300 font-black flex items-center justify-center text-sm">${ch}</div>
+            <div>
+              <p class="font-bold text-xs text-[var(--text)]">${f.name}</p>
+              <p class="text-[10px] text-[var(--text-muted)]">ID: ${f.id}</p>
+            </div>
+          </div>
+          <span class="px-2 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 text-[10px] font-bold">✓</span>`;
         box.appendChild(div);
       });
     }
-    renderFriendsList();
 
     function addFriendLocal(id, name) {
       if (!id || id === myUserId) return;
       if (!myFriends.some(x => x.id === id)) {
-        myFriends.push({ id, name: name || 'O‘yinchi' });
+        myFriends.push({ id, name: name || T().player });
         localStorage.setItem('chess_friends', JSON.stringify(myFriends));
         renderFriendsList();
-        showToast(`${name} do‘stlaringizga qo‘shildi!`, 'text-sky-400');
+        showToast(`${name} +`, 'text-sky-400');
       }
     }
 
-    // Do'stlashish takliflarini kuzatish
     let incomingReq = null;
     db.ref('friendRequests/' + myUserId).on('value', snap => {
-      const val = snap.val();
-      if (!val) return;
+      const val = snap.val(); if (!val) return;
       if (val.status === 'pending' && val.fromId !== myUserId) {
         incomingReq = val;
-        document.getElementById('friend-req-text').textContent = `${val.fromName} siz bilan do‘stlashmoqchi.`;
+        document.getElementById('friend-req-text').textContent = `${val.fromName} — ${T().freqTitle}`;
         document.getElementById('friend-req-modal').classList.remove('hidden');
       } else if (val.status === 'accepted') {
         addFriendLocal(val.fromId, val.fromName);
@@ -509,27 +612,18 @@
       if (!incomingReq) return;
       if (accept) {
         addFriendLocal(incomingReq.fromId, incomingReq.fromName);
-        db.ref('friendRequests/' + incomingReq.fromId).set({
-          fromId: myUserId, fromName: myName, status: 'accepted', ts: Date.now()
-        });
+        db.ref('friendRequests/' + incomingReq.fromId).set({ fromId: myUserId, fromName: myName, status: 'accepted', ts: Date.now() });
       }
-      db.ref('friendRequests/' + myUserId).remove();
-      incomingReq = null;
+      db.ref('friendRequests/' + myUserId).remove(); incomingReq = null;
     }
 
     let currentOpponent = null;
     function sendFriendRequest() {
-      if (!isOnline || !currentOpponent || currentOpponent.id === myUserId) {
-        showToast('Raqib hali kirmagan', 'text-amber-400');
-        return;
-      }
-      db.ref('friendRequests/' + currentOpponent.id).set({
-        fromId: myUserId, fromName: myName, status: 'pending', ts: Date.now()
-      });
-      showToast('Do‘stlashish taklifi yuborildi!', 'text-sky-400');
+      if (!isOnline || !currentOpponent || currentOpponent.id === myUserId) return;
+      db.ref('friendRequests/' + currentOpponent.id).set({ fromId: myUserId, fromName: myName, status: 'pending', ts: Date.now() });
+      showToast('🤝+', 'text-sky-400');
     }
 
-    // Global Leaderboard & Admin Panel
     db.ref('users').on('value', snap => {
       const val = snap.val() || {};
       document.getElementById('blocked-screen').classList.toggle('hidden', !val[myUserId]?.blocked);
@@ -545,7 +639,7 @@
         else if (idx === 2) { badge = `<span class="text-lg w-6 text-center">🥉</span>`; extraCls = 'bg-orange-600/15 border-orange-500/40'; }
         const row = document.createElement('div');
         row.className = `flex items-center justify-between px-3 py-2.5 rounded-xl border ${extraCls}`;
-        row.innerHTML = `<div class="flex items-center gap-2">${badge}<span class="font-bold">${u.name || 'O‘yinchi'}</span></div><span class="font-black text-emerald-400">${u.rating || 1200}</span>`;
+        row.innerHTML = `<div class="flex items-center gap-2">${badge}<span class="font-bold">${u.name || T().player}</span></div><span class="font-black text-emerald-400">${u.rating || 1200}</span>`;
         box.appendChild(row);
       });
 
@@ -554,16 +648,16 @@
         list.forEach(u => {
           const item = document.createElement('div');
           item.className = 'flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl bg-white/5 border border-[var(--border)]';
-          const blkText = u.blocked ? 'Ochish' : 'Blok';
+          const blkText = u.blocked ? T().unblock : T().block;
           const blkColor = u.blocked ? 'bg-emerald-600' : 'bg-amber-600';
           item.innerHTML = `
             <div class="truncate">
-              <p class="font-bold truncate ${u.blocked ? 'text-rose-400 line-through' : ''}">${u.name || 'O‘yinchi'}</p>
+              <p class="font-bold truncate ${u.blocked ? 'text-rose-400 line-through' : ''}">${u.name || T().player}</p>
               <p class="text-[9px] text-[var(--text-muted)]">ID: ${u.id} • ${u.rating || 1200}</p>
             </div>
             <div class="flex gap-1 shrink-0">
               <button onclick="toggleBlockUser('${u.id}', ${!!u.blocked})" class="px-2 py-1 rounded-lg text-[10px] font-bold text-white ${blkColor}">${blkText}</button>
-              <button onclick="kickUser('${u.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold text-white bg-rose-600">Chiqar</button>
+              <button onclick="kickUser('${u.id}')" class="px-2 py-1 rounded-lg text-[10px] font-bold text-white bg-rose-600">${T().kick}</button>
             </div>`;
           abox.appendChild(item);
         });
@@ -579,17 +673,9 @@
       arctic:  { accent: '#3b82f6', soft: 'rgba(59,130,246,0.18)', light: '#e2e8f0', dark: '#334155', edge: '#1e293b' },
       crimson: { accent: '#ef4444', soft: 'rgba(239,68,68,0.18)',  light: '#e5e5e5', dark: '#7f1d1d', edge: '#450a0a' }
     };
-    const titles = { uz: 'SHAXMAT AI', ru: 'ШАХМАТЫ ИИ', en: 'CHESS AI' };
-    const diffNames = { 1: 'Oson', 2: 'O‘rtacha', 3: 'Qiyin', 4: 'Master', 5: 'GM' };
     const pieceMap = { wp:'wP', wn:'wN', wb:'wB', wr:'wR', wq:'wQ', wk:'wK', bp:'bP', bn:'bN', bb:'bB', br:'bR', bq:'bQ', bk:'bK' };
 
-    let currentLang = localStorage.getItem('chess_lang') || 'uz';
-    let pieceStyle = localStorage.getItem('chess_piece_style') || 'cburnett';
-    let difficulty = 2, isFlipped = false, is3D = false, isOnline = false, myColor = 'w';
-    let selectedSquare = null, lastMove = null, roomRef = null, gameOverShown = false;
-    const game = new Chess();
-
-    /* ==================== RAMKASIZ ULTRA-REALISTIK 3D ==================== */
+    /* ==================== YANGI ZAMONAVIY CRYSTAL 3D DONALAR ==================== */
     let threeInited = false, scene, camera, renderer, controls, raycaster, pointer;
     let boardGroup, piecesGroup, markersGroup, squareMeshes = [];
     const SQ_SIZE = 1;
@@ -597,59 +683,67 @@
     function makeLabelSprite(text) {
       const canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 64;
       const ctx = canvas.getContext('2d');
-      ctx.font = 'bold 34px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.font = 'bold 34px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.72)';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 32, 32);
       const tex = new THREE.CanvasTexture(canvas);
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.55), new THREE.MeshBasicMaterial({ map: tex, transparent: true }));
-      mesh.rotation.x = -Math.PI / 2;
-      return mesh;
+      mesh.rotation.x = -Math.PI / 2; return mesh;
     }
 
-    function createLathePiece(type, color) {
+    function createModernPiece(type, color) {
       const isGoodEvil = pieceStyle === 'goodevil';
+      const isWhite = color === 'w';
       const mat = new THREE.MeshStandardMaterial({
-        color: color === 'w' ? 0xf8fafc : 0x18181b,
-        roughness: color === 'w' ? 0.18 : 0.15,
-        metalness: color === 'w' ? 0.08 : 0.45,
-        emissive: isGoodEvil ? (color === 'w' ? 0x0ea5e9 : 0xb91c1c) : 0x000000,
-        emissiveIntensity: isGoodEvil ? 0.5 : 0
+        color: isWhite ? 0xffffff : 0x6b7280,     // Oqlar yaltiroq oq, qoralar ochroq kulrang
+        roughness: isWhite ? 0.08 : 0.22,
+        metalness: isWhite ? 0.12 : 0.42,
+        transparent: isWhite,                     // Oqlar shaffofroq kristall effektida
+        opacity: isWhite ? 0.84 : 1.0,
+        emissive: isGoodEvil ? (isWhite ? 0x38bdf8 : 0xef4444) : 0x000000,
+        emissiveIntensity: isGoodEvil ? 0.45 : 0
       });
 
       const group = new THREE.Group();
-      const profile = (pts) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 40);
+      const lathe = (pts, seg = 12) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
+
+      // Zamonaviy ko'p qirrali taglik
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.12, 12), mat);
+      base.position.y = 0.06; group.add(base);
 
       if (type === 'p') {
-        group.add(new THREE.Mesh(profile([[0,0],[0.36,0],[0.36,0.05],[0.31,0.12],[0.22,0.22],[0.15,0.44],[0.22,0.5],[0.18,0.55],[0.11,0.62],[0,0.62]]), mat));
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.165, 32, 32), mat);
-        head.position.y = 0.76; group.add(head);
+        const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.24, 0.46, 12), mat);
+        stem.position.y = 0.35; group.add(stem);
+        const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.17, 1), mat);
+        orb.position.y = 0.72; group.add(orb);
       } else if (type === 'r') {
-        group.add(new THREE.Mesh(profile([[0,0],[0.38,0],[0.38,0.06],[0.32,0.14],[0.25,0.24],[0.21,0.66],[0.29,0.75],[0.29,0.92],[0.2,0.92],[0.2,0.8],[0,0.8]]), mat));
-        for (let i = 0; i < 6; i++) {
-          const b = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.15, 0.11), mat);
-          const a = (i / 6) * Math.PI * 2;
-          b.position.set(Math.cos(a) * 0.23, 0.96, Math.sin(a) * 0.23);
-          group.add(b);
-        }
+        const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.68, 8), mat);
+        tower.position.y = 0.46; group.add(tower);
+        const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.24, 0.16, 8), mat);
+        cap.position.y = 0.86; group.add(cap);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.035, 10, 8), mat);
+        ring.rotation.x = Math.PI / 2; ring.position.y = 0.96; group.add(ring);
       } else if (type === 'n') {
-        group.add(new THREE.Mesh(profile([[0,0],[0.38,0],[0.38,0.06],[0.32,0.14],[0.23,0.28],[0.18,0.38],[0,0.38]]), mat));
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 0.44, 24), mat);
-        neck.position.set(0, 0.56, 0.04); neck.rotation.x = 0.3; group.add(neck);
-        const snout = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.2, 0.42), mat);
-        snout.position.set(0, 0.84, -0.11); snout.rotation.x = 0.35; group.add(snout);
-        const mane = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.12), mat);
-        mane.position.set(0, 0.72, 0.15); mane.rotation.x = 0.28; group.add(mane);
+        const neck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 0.3), mat);
+        neck.position.set(0, 0.42, 0.04); neck.rotation.x = 0.28; group.add(neck);
+        const head = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.44, 6), mat);
+        head.position.set(0, 0.8, -0.14); head.rotation.x = -Math.PI / 2.6; group.add(head);
       } else if (type === 'b') {
-        group.add(new THREE.Mesh(profile([[0,0],[0.37,0],[0.37,0.06],[0.31,0.14],[0.23,0.25],[0.16,0.68],[0.24,0.78],[0.17,0.92],[0.09,1.08],[0.04,1.12],[0,1.12]]), mat));
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.065, 24, 24), mat);
-        tip.position.y = 1.18; group.add(tip);
+        const body = new THREE.Mesh(lathe([[0,0.12],[0.24,0.12],[0.15,0.68],[0.23,0.82],[0.12,1.02],[0,1.08]], 16), mat);
+        group.add(body);
+        const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.08, 0), mat);
+        gem.position.y = 1.15; group.add(gem);
       } else if (type === 'q') {
-        group.add(new THREE.Mesh(profile([[0,0],[0.4,0],[0.4,0.07],[0.34,0.15],[0.26,0.28],[0.17,0.8],[0.28,0.94],[0.24,1.04],[0.17,1.18],[0.08,1.24],[0,1.24]]), mat));
-        const crown = new THREE.Mesh(new THREE.SphereGeometry(0.09, 24, 24), mat);
-        crown.position.y = 1.32; group.add(crown);
+        const body = new THREE.Mesh(lathe([[0,0.12],[0.28,0.12],[0.16,0.78],[0.3,0.96],[0.18,1.16],[0,1.2]], 16), mat);
+        group.add(body);
+        const halo = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.03, 12, 24), mat);
+        halo.rotation.x = Math.PI / 2; halo.position.y = 1.18; group.add(halo);
+        const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.11, 0), mat);
+        diamond.position.y = 1.32; group.add(diamond);
       } else if (type === 'k') {
-        group.add(new THREE.Mesh(profile([[0,0],[0.41,0],[0.41,0.08],[0.35,0.16],[0.27,0.3],[0.18,0.88],[0.3,1.04],[0.22,1.18],[0.12,1.28],[0,1.28]]), mat));
-        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.3, 0.06), mat); vBar.position.y = 1.44; group.add(vBar);
-        const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.06, 0.06), mat); hBar.position.y = 1.48; group.add(hBar);
+        const body = new THREE.Mesh(lathe([[0,0.12],[0.3,0.12],[0.17,0.86],[0.31,1.06],[0.2,1.24],[0,1.28]], 16), mat);
+        group.add(body);
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.34, 0.07), mat); vBar.position.y = 1.44; group.add(vBar);
+        const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.07, 0.07), mat); hBar.position.y = 1.48; group.add(hBar);
       }
 
       group.children.forEach(c => { c.castShadow = true; c.receiveShadow = true; });
@@ -672,35 +766,31 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-      container.innerHTML = '';
-      container.appendChild(renderer.domElement);
+      container.innerHTML = ''; container.appendChild(renderer.domElement);
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true; controls.dampingFactor = 0.08;
       controls.maxPolarAngle = Math.PI / 2.04; controls.minDistance = 5; controls.maxDistance = 18;
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-      const dir = new THREE.DirectionalLight(0xffffff, 1.05);
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      const dir = new THREE.DirectionalLight(0xffffff, 1.15);
       dir.position.set(6, 13, 8); dir.castShadow = true; dir.shadow.mapSize.set(1024, 1024); scene.add(dir);
-      const rim = new THREE.DirectionalLight(0x93c5fd, 0.45);
+      const rim = new THREE.DirectionalLight(0x93c5fd, 0.55);
       rim.position.set(-7, 6, -8); scene.add(rim);
 
       boardGroup = new THREE.Group(); piecesGroup = new THREE.Group(); markersGroup = new THREE.Group();
       scene.add(boardGroup); scene.add(piecesGroup); scene.add(markersGroup);
 
       squareMeshes = [];
-      for (let r = 0; r < 8; r++) {
-        for (let c = 0; c < 8; c++) {
-          const isLight = (r + c) % 2 === 1;
-          const mesh = new THREE.Mesh(
-            new THREE.BoxGeometry(SQ_SIZE, 0.18, SQ_SIZE),
-            new THREE.MeshStandardMaterial({ color: isLight ? 0xe2e8f0 : 0x111827, roughness: 0.3, metalness: 0.12 })
-          );
-          mesh.position.set((c - 3.5) * SQ_SIZE, -0.09, (3.5 - r) * SQ_SIZE);
-          mesh.receiveShadow = true;
-          mesh.userData = { sq: 'abcdefgh'[c] + (r + 1), isLight };
-          boardGroup.add(mesh); squareMeshes.push(mesh);
-        }
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const isLight = (r + c) % 2 === 1;
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(SQ_SIZE, 0.18, SQ_SIZE),
+          new THREE.MeshStandardMaterial({ color: isLight ? 0xe2e8f0 : 0x1e293b, roughness: 0.28, metalness: 0.15 })
+        );
+        mesh.position.set((c - 3.5) * SQ_SIZE, -0.09, (3.5 - r) * SQ_SIZE);
+        mesh.receiveShadow = true; mesh.userData = { sq: 'abcdefgh'[c] + (r + 1), isLight };
+        boardGroup.add(mesh); squareMeshes.push(mesh);
       }
 
       for (let i = 0; i < 8; i++) {
@@ -731,7 +821,7 @@
       while (piecesGroup.children.length) piecesGroup.remove(piecesGroup.children[0]);
       while (markersGroup.children.length) markersGroup.remove(markersGroup.children[0]);
       const valid = selectedSquare ? game.moves({ square: selectedSquare, verbose: true }) : [];
-      squareMeshes.forEach(m => { m.material.color.setHex(m.userData.sq === selectedSquare ? 0xfacc15 : (m.userData.isLight ? 0xe2e8f0 : 0x111827)); });
+      squareMeshes.forEach(m => { m.material.color.setHex(m.userData.sq === selectedSquare ? 0xfacc15 : (m.userData.isLight ? 0xe2e8f0 : 0x1e293b)); });
       valid.forEach(mv => {
         const c = 'abcdefgh'.indexOf(mv.to[0]), r = parseInt(mv.to[1], 10) - 1;
         const dot = new THREE.Mesh(new THREE.CylinderGeometry(mv.captured ? 0.38 : 0.16, mv.captured ? 0.38 : 0.16, 0.04, 24), new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.78 }));
@@ -740,7 +830,7 @@
       const b = game.board();
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         const p = b[7 - r][c]; if (!p) continue;
-        const mesh = createLathePiece(p.type, p.color);
+        const mesh = createModernPiece(p.type, p.color);
         mesh.position.set((c - 3.5) * SQ_SIZE, 0, (3.5 - r) * SQ_SIZE);
         piecesGroup.add(mesh);
       }
@@ -760,20 +850,19 @@
       ['btn-3d', 'btn-3d-online'].forEach(id => { const b = document.getElementById(id); b.textContent = is3D ? '3D' : '2D'; b.style.color = is3D ? 'var(--accent)' : 'var(--text)'; });
     }
 
-    /* ==================== UMUMIY FUNKSIYALAR ==================== */
     function saveStats() { localStorage.setItem('chess_stats', JSON.stringify(stats)); renderStats(); syncUserToCloud(); }
     function renderStats() {
       document.getElementById('stat-wins').textContent = stats.wins;
       document.getElementById('stat-losses').textContent = stats.losses;
       document.getElementById('stat-draws').textContent = stats.draws;
-      document.getElementById('profile-rating').textContent = `Reyting: ${stats.rating}`;
+      document.getElementById('profile-rating').textContent = `${T().rating}: ${stats.rating}`;
     }
 
     function toggleLangMenu() { document.getElementById('lang-menu').classList.toggle('hidden'); }
-    function setLang(l) { currentLang = l; localStorage.setItem('chess_lang', l); document.getElementById('lang-label').textContent = l.toUpperCase(); document.getElementById('app-title').textContent = titles[l]; document.getElementById('lang-menu').classList.add('hidden'); }
+    function setLang(l) { currentLang = l; localStorage.setItem('chess_lang', l); document.getElementById('lang-menu').classList.add('hidden'); applyTranslations(); }
     function toggleTheme() { document.body.classList.toggle('light-mode'); }
     function toggleDiffMenu(e) { if (e) e.stopPropagation(); document.getElementById('diff-menu').classList.toggle('hidden'); }
-    function setDifficulty(lvl) { difficulty = lvl; document.getElementById('current-diff-label').textContent = diffNames[lvl]; document.getElementById('diff-menu').classList.add('hidden'); }
+    function setDifficulty(lvl) { difficulty = lvl; document.getElementById('current-diff-label').textContent = T().diff[lvl - 1]; document.getElementById('diff-menu').classList.add('hidden'); }
     document.addEventListener('click', e => { if (!e.target.closest('#ai-bar')) document.getElementById('diff-menu')?.classList.add('hidden'); });
 
     function applyPreset(name) {
@@ -820,17 +909,17 @@
       roomRef = db.ref('rooms/' + code);
       game.reset(); lastMove = null; selectedSquare = null; myColor = 'w'; isFlipped = false; gameOverShown = false;
       roomRef.set({ fen: game.fen(), lastMove: null, white: { id: myUserId, name: myName }, black: null, status: 'waiting', leftBy: null, reaction: null })
-        .then(() => { setModeUI(true, code); listenToRoom(); switchTab('game'); renderBoard(); showToast('Xona yaratildi. Raqib kutilmoqda...'); });
+        .then(() => { setModeUI(true, code); listenToRoom(); switchTab('game'); renderBoard(); });
     }
     function joinOnlineRoom() {
       const code = document.getElementById('join-code').value.trim().toUpperCase(); if (!code) return;
       const ref = db.ref('rooms/' + code);
       ref.once('value').then(snap => {
-        if (!snap.exists()) { showToast('Xona topilmadi!', 'text-rose-400'); return; }
+        if (!snap.exists()) return;
         const d = snap.val();
         if (roomRef) roomRef.off();
         roomRef = ref; myColor = (d.white?.id === myUserId) ? 'w' : 'b'; isFlipped = (myColor === 'b'); gameOverShown = false;
-        if (myColor === 'b' && !d.black) { roomRef.update({ black: { id: myUserId, name: myName }, status: 'playing' }); }
+        if (myColor === 'b' && !d.black) roomRef.update({ black: { id: myUserId, name: myName }, status: 'playing' });
         setModeUI(true, code); listenToRoom(); switchTab('game');
       });
     }
@@ -841,11 +930,11 @@
         const opp = myColor === 'w' ? d.black : d.white;
         if (opp && opp.id) {
           currentOpponent = opp;
-          if (!notifiedJoin) { notifiedJoin = true; showToast(`${opp.name || 'Raqib'} xonaga kirdi!`, 'text-emerald-400'); }
+          if (!notifiedJoin) { notifiedJoin = true; showToast(`${opp.name || T().player} ✓`, 'text-emerald-400'); }
         }
         if (d.leftBy && d.leftBy !== myUserId) {
-          showToast('Raqib chiqib ketdi!', 'text-rose-400');
-          showResultModal(true, 'Raqib chiqib ketdi! Siz yutdingiz (+20)');
+          showToast(`${T().exit}!`, 'text-rose-400');
+          showResultModal(true, '+20');
           stats.wins++; stats.rating += 20; saveStats(); exitOnlineSilent(); return;
         }
         if (d.fen && d.fen !== game.fen()) game.load(d.fen);
@@ -867,8 +956,8 @@
     function toggleReactionPopover() { document.getElementById('reaction-popover').classList.toggle('hidden'); }
     function sendReaction(emoji) { document.getElementById('reaction-popover').classList.add('hidden'); showFloatingReaction(emoji); if (isOnline && roomRef) roomRef.update({ reaction: { emoji, from: myUserId, ts: Date.now() } }); }
     function showFloatingReaction(emoji) { const el = document.createElement('div'); el.className = 'floating-reaction'; el.textContent = emoji; document.body.appendChild(el); setTimeout(() => el.remove(), 3300); }
-    function copyRoom() { navigator.clipboard?.writeText(document.getElementById('my-room-code').textContent); showToast('Kod nusxalandi!'); }
-    function shareRoomTelegram() { const c = document.getElementById('my-room-code').textContent; const url = `https://t.me/share/url?url=https://t.me/onlinechess_game&text=${encodeURIComponent('Shaxmat o‘ynaymiz! Kod: ' + c)}`; tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank'); }
+    function copyRoom() { navigator.clipboard?.writeText(document.getElementById('my-room-code').textContent); showToast('✓'); }
+    function shareRoomTelegram() { const c = document.getElementById('my-room-code').textContent; const url = `https://t.me/share/url?url=https://t.me/onlinechess_game&text=${encodeURIComponent(T().title + ': ' + c)}`; tg?.openTelegramLink ? tg.openTelegramLink(url) : window.open(url, '_blank'); }
 
     function launchConfetti() {
       const c = document.getElementById('confetti-canvas'), ctx = c.getContext('2d');
@@ -882,9 +971,9 @@
     function showResultModal(won, sub) {
       const title = document.getElementById('win-title');
       const emoji = document.getElementById('win-emoji');
-      if (won === true) { emoji.textContent = '🏆'; title.textContent = 'YUTDINGIZ!'; title.className = 'text-2xl font-black tracking-wide text-emerald-400'; launchConfetti(); }
-      else if (won === false) { emoji.textContent = '😔'; title.textContent = 'YUTQAZDINGIZ!'; title.className = 'text-2xl font-black tracking-wide text-rose-400'; }
-      else { emoji.textContent = '🤝'; title.textContent = 'DURANG!'; title.className = 'text-2xl font-black tracking-wide text-amber-400'; }
+      if (won === true) { emoji.textContent = '🏆'; title.textContent = T().wonTitle; title.className = 'text-2xl font-black tracking-wide text-emerald-400'; launchConfetti(); }
+      else if (won === false) { emoji.textContent = '😔'; title.textContent = T().lostTitle; title.className = 'text-2xl font-black tracking-wide text-rose-400'; }
+      else { emoji.textContent = '🤝'; title.textContent = T().drawTitle; title.className = 'text-2xl font-black tracking-wide text-amber-400'; }
       document.getElementById('win-subtitle').textContent = sub;
       document.getElementById('win-modal').classList.remove('hidden');
     }
@@ -960,28 +1049,26 @@
       gameOverShown = true;
       if (game.in_checkmate()) {
         const won = isOnline ? (game.turn() !== myColor) : (game.turn() === 'b');
-        if (won) { stats.wins++; stats.rating += 20; showResultModal(true, 'Mot! Reytingingiz +20 oshdi.'); }
-        else { stats.losses++; stats.rating = Math.max(800, stats.rating - 15); showResultModal(false, 'Mot! Reytingingiz -15 kamaydi.'); }
-      } else {
-        stats.draws++;
-        showResultModal(null, 'Durang! Reytingingiz o‘zgarmadi.');
-      }
+        if (won) { stats.wins++; stats.rating += 20; showResultModal(true, '+20'); }
+        else { stats.losses++; stats.rating = Math.max(800, stats.rating - 15); showResultModal(false, '-15'); }
+      } else { stats.draws++; showResultModal(null, '0'); }
       saveStats();
     }
     function updateStatus() {
       if (game.game_over()) return;
       const w = game.turn() === 'w';
-      document.getElementById('game-status').textContent = isOnline ? (game.turn() === myColor ? 'Sizning yurishingiz' : 'Raqib navbati') : (w ? 'Sizning yurishingiz' : 'AI o‘ylamoqda...');
-      document.getElementById('turn-badge').textContent = w ? 'Oq' : 'Qora';
+      const t = T();
+      document.getElementById('game-status').textContent = isOnline ? (game.turn() === myColor ? t.yourTurn : t.oppTurn) : (w ? t.yourTurn : t.aiThink);
+      document.getElementById('turn-badge').textContent = w ? t.white : t.black;
     }
     function undoMove() { if (isOnline) return; game.undo(); game.undo(); selectedSquare = null; lastMove = null; renderBoard(); }
     function flipBoard() { isFlipped = !isFlipped; renderBoard(); }
-    function resignGame() { stats.losses++; stats.rating = Math.max(800, stats.rating - 15); saveStats(); showResultModal(false, 'Siz taslim bo‘ldingiz (-15).'); restartCurrentGame(); }
+    function resignGame() { stats.losses++; stats.rating = Math.max(800, stats.rating - 15); saveStats(); showResultModal(false, '-15'); restartCurrentGame(); }
     function restartCurrentGame() { game.reset(); selectedSquare = null; lastMove = null; gameOverShown = false; if (isOnline && roomRef) roomRef.update({ fen: game.fen(), lastMove: null, status: 'playing', leftBy: null }); renderBoard(); }
 
     applyPreset(localStorage.getItem('chess_preset') || 'emerald');
     setPieceStyle(pieceStyle);
-    setLang(currentLang);
+    applyTranslations();
     renderStats();
     renderBoard();
   </script>
