@@ -1,0 +1,763 @@
+<!-- ... existing code ... -->
+    .nav-active {
+      color: var(--accent);
+      background: rgba(16, 185, 129, 0.14);
+    }
+    .lang-pill-active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-[100dvh] safe-pt">
+  <!-- YUQORI HEADER (Ixcham va Minimalist) -->
+  <header class="w-full max-w-md mx-auto px-4 pt-1 pb-2 flex items-center justify-between">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-xl glass flex items-center justify-center text-base font-extrabold" style="color: var(--accent);">
+        ♞
+      </div>
+      <div>
+        <h1 class="text-xs font-extrabold tracking-tight leading-none" data-i18n="appTitle">SHAXMAT</h1>
+        <p class="text-[9px] mt-0.5 font-medium" style="color: var(--text-muted);" id="headerSubtitle" data-i18n="appSubtitle">AI • Telegram</p>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-1.5">
+      <!-- Ixcham til almashtirgich (UZ / RU / EN) -->
+      <div class="glass rounded-xl p-0.5 flex items-center text-[10px] font-bold">
+        <button onclick="setLanguage('uz')" id="langBtnUz" class="lang-pill-active px-2 py-1 rounded-lg transition-all">UZ</button>
+        <button onclick="setLanguage('ru')" id="langBtnRu" class="px-2 py-1 rounded-lg transition-all" style="color: var(--text-muted);">RU</button>
+        <button onclick="setLanguage('en')" id="langBtnEn" class="px-2 py-1 rounded-lg transition-all" style="color: var(--text-muted);">EN</button>
+      </div>
+      <!-- Ovoz tugmasi -->
+      <button id="btnSoundToggle" onclick="toggleSound()" class="w-8 h-8 rounded-xl glass-btn flex items-center justify-center text-xs" title="Ovoz">
+        <span id="soundIcon">🔊</span>
+      </button>
+      <!-- Kun/Tun rejimi -->
+      <button id="btnThemeToggle" onclick="toggleTheme()" class="w-8 h-8 rounded-xl glass-btn flex items-center justify-center text-xs" title="Kun/Tun rejimi">
+        <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ASOSIY KONTENT -->
+  <main class="flex-1 w-full max-w-md mx-auto px-4 pb-24 flex flex-col justify-between overflow-hidden">
+
+    <!-- ==================== 1. O‘YIN TABI (AI FOCUS & MINIMALIST) ==================== -->
+    <section id="viewMenu" class="flex-1 flex flex-col justify-between gap-2.5 py-1 overflow-y-auto no-scrollbar">
+      <!-- Yuqoridagi ixcham Bot qiyinchilik darajasi -->
+      <div class="glass rounded-2xl p-1.5 flex items-center justify-between gap-1">
+        <span class="text-[10px] font-bold uppercase tracking-wider px-2 shrink-0" style="color: var(--text-muted);" data-i18n="difficultyShort">AI:</span>
+        <div class="grid grid-cols-3 gap-1 flex-1">
+          <button onclick="setDifficulty('easy')" data-diff="easy" class="diff-btn py-1.5 rounded-xl text-[11px] font-bold glass-btn" data-i18n="diffEasy">Oson</button>
+          <button onclick="setDifficulty('medium')" data-diff="medium" class="diff-btn py-1.5 rounded-xl text-[11px] font-bold accent-btn" data-i18n="diffMedium">O‘rtacha</button>
+          <button onclick="setDifficulty('hard')" data-diff="hard" class="diff-btn py-1.5 rounded-xl text-[11px] font-bold glass-btn" data-i18n="diffHard">Qiyin</button>
+        </div>
+      </div>
+
+      <!-- Minimalist AI karta -->
+      <div class="glass rounded-2xl p-3.5 flex items-center justify-between border" style="border-color: rgba(16, 185, 129, 0.35);">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl flex items-center justify-center text-2xl" style="background: rgba(16,185,129,0.16);">🤖</div>
+          <div>
+            <div class="font-bold text-sm" data-i18n="aiModeTitle">Shaxmat AI</div>
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="aiModeDesc">Aqlli bot bilan o‘ynash (offline)</div>
+          </div>
+        </div>
+        <span class="text-[10px] font-extrabold px-2.5 py-1 rounded-xl" style="background: rgba(16,185,129,0.18); color: var(--accent);">AI</span>
+      </div>
+
+      <!-- Ixcham sozlamalar (Rang & Vaqt) -->
+      <div class="glass rounded-2xl p-3 flex flex-col gap-2.5">
+        <!-- Tomon tanlash -->
+        <div id="sideSection">
+          <div class="text-[10px] font-semibold mb-1.5 uppercase tracking-wider" style="color: var(--text-muted);" data-i18n="chooseSide">Qaysi rangda o‘ynaysiz?</div>
+          <div class="grid grid-cols-3 gap-1.5">
+            <button onclick="setSide('w')" data-side="w" class="side-btn py-2 rounded-xl text-xs font-semibold accent-btn" data-i18n="sideWhite">♔ Oq</button>
+            <button onclick="setSide('r')" data-side="r" class="side-btn py-2 rounded-xl text-xs font-semibold glass-btn" data-i18n="sideRandom">🎲 Tasodifiy</button>
+            <button onclick="setSide('b')" data-side="b" class="side-btn py-2 rounded-xl text-xs font-semibold glass-btn" data-i18n="sideBlack">♚ Qora</button>
+          </div>
+        </div>
+
+        <!-- Vaqt nazorati -->
+        <div>
+          <div class="text-[10px] font-semibold mb-1.5 uppercase tracking-wider" style="color: var(--text-muted);" data-i18n="timeControl">Vaqt nazorati</div>
+          <div class="grid grid-cols-5 gap-1">
+            <button onclick="setTimeControl(60)" data-time="60" class="time-btn py-1.5 rounded-xl text-[11px] font-semibold glass-btn">1m</button>
+            <button onclick="setTimeControl(180)" data-time="180" class="time-btn py-1.5 rounded-xl text-[11px] font-semibold glass-btn">3m</button>
+            <button onclick="setTimeControl(300)" data-time="300" class="time-btn py-1.5 rounded-xl text-[11px] font-semibold accent-btn">5m</button>
+            <button onclick="setTimeControl(600)" data-time="600" class="time-btn py-1.5 rounded-xl text-[11px] font-semibold glass-btn">10m</button>
+            <button onclick="setTimeControl(0)" data-time="0" class="time-btn py-1.5 rounded-xl text-[11px] font-semibold glass-btn">∞</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boshlash tugmasi -->
+      <button onclick="startNewGame()" class="accent-btn w-full py-3.5 rounded-2xl font-bold text-sm tracking-wide flex items-center justify-center gap-2">
+        <span data-i18n="startGame">O‘YINNI BOSHLASH</span>
+        <span>→</span>
+      </button>
+    </section>
+
+    <!-- ==================== 2. O‘YIN EKRANI (GAME) ==================== -->
+    <section id="viewGame" class="hidden flex-1 flex flex-col justify-between gap-1.5 py-0.5 overflow-hidden">
+
+      <!-- Yuqoridagi ixcham Bot qiyinchilik darajasi (o'yin paytida ham almashtirish uchun) -->
+      <div class="glass rounded-xl p-1 flex items-center justify-between gap-1">
+        <span class="text-[9px] font-bold uppercase tracking-wider px-1.5 shrink-0" style="color: var(--text-muted);" data-i18n="difficultyShort">AI:</span>
+        <div class="grid grid-cols-3 gap-1 flex-1">
+          <button onclick="setDifficulty('easy')" data-diff="easy" class="diff-btn py-1 rounded-lg text-[10px] font-bold glass-btn" data-i18n="diffEasy">Oson</button>
+          <button onclick="setDifficulty('medium')" data-diff="medium" class="diff-btn py-1 rounded-lg text-[10px] font-bold accent-btn" data-i18n="diffMedium">O‘rtacha</button>
+          <button onclick="setDifficulty('hard')" data-diff="hard" class="diff-btn py-1 rounded-lg text-[10px] font-bold glass-btn" data-i18n="diffHard">Qiyin</button>
+        </div>
+      </div>
+
+      <!-- Yuqori o'yinchi paneli (Raqib) -->
+      <div class="glass rounded-2xl px-3 py-1.5 flex items-center justify-between">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl glass flex items-center justify-center text-sm font-bold shrink-0" id="topAvatar">🤖</div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate flex items-center gap-1.5">
+              <span id="topName">AI Bot</span>
+              <span id="aiThinkingBadge" class="hidden text-[9px] px-1.5 py-0.5 rounded font-semibold" style="background: rgba(16,185,129,0.2); color: var(--accent);" data-i18n="aiThinking">o‘ylamoqda...</span>
+            </div>
+            <div class="flex items-center gap-1 text-[10px] h-3.5 overflow-hidden" id="topCaptured" style="color: var(--text-muted);"></div>
+          </div>
+        </div>
+        <div id="topClock" class="px-2.5 py-1 rounded-xl font-mono text-xs font-bold glass shrink-0">05:00</div>
+      </div>
+
+      <!-- Shaxmat taxtasi -->
+      <div class="board-wrapper flex items-center justify-center">
+        <div id="chessBoard" class="chess-board"></div>
+      </div>
+
+      <!-- Pastki o'yinchi paneli (Siz) -->
+      <div class="glass rounded-2xl px-3 py-1.5 flex items-center justify-between">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold text-white shrink-0" style="background: var(--accent);" id="bottomAvatar">S</div>
+          <div class="min-w-0">
+            <div class="text-xs font-bold truncate" id="bottomName">Siz</div>
+            <div class="flex items-center gap-1 text-[10px] h-3.5 overflow-hidden" id="bottomCaptured" style="color: var(--text-muted);"></div>
+          </div>
+        </div>
+        <div id="bottomClock" class="px-2.5 py-1 rounded-xl font-mono text-xs font-bold glass shrink-0">05:00</div>
+      </div>
+
+      <!-- Yurishlar tarixi (ixcham lenta) -->
+      <div class="glass rounded-xl px-2.5 py-1 flex items-center gap-2 overflow-hidden">
+        <span class="text-[9px] font-bold uppercase shrink-0" style="color: var(--text-muted);" data-i18n="historyLabel">Tarix:</span>
+        <div id="moveHistoryStrip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] font-mono whitespace-nowrap">
+          <span style="color: var(--text-muted);" data-i18n="gameStarted">O‘yin boshlandi</span>
+        </div>
+      </div>
+
+      <!-- Boshqaruv tugmalari paneli -->
+      <div class="grid grid-cols-5 gap-1.5">
+        <button onclick="goToMenu()" class="glass-btn py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-semibold">
+          <span class="text-sm leading-none">🏠</span>
+          <span data-i18n="btnMenu">Menyu</span>
+        </button>
+        <button onclick="undoMove()" class="glass-btn py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-semibold">
+          <span class="text-sm leading-none">↩️</span>
+          <span data-i18n="btnUndo">Ortga</span>
+        </button>
+        <button onclick="flipBoard()" class="glass-btn py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-semibold">
+          <span class="text-sm leading-none">🔄</span>
+          <span data-i18n="btnFlip">Aylantir</span>
+        </button>
+        <button onclick="confirmResign()" class="glass-btn py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-semibold" style="color: var(--accent);">
+          <span class="text-sm leading-none">🏳️</span>
+          <span data-i18n="btnResign">Taslim</span>
+        </button>
+        <button onclick="startNewGame()" class="glass-btn py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[9px] font-semibold">
+          <span class="text-sm leading-none">✨</span>
+          <span data-i18n="btnNew">Yangi</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== 3. DO‘STLAR TABI (FRIENDS) ==================== -->
+    <section id="viewFriends" class="hidden flex-1 flex flex-col gap-3 py-1 overflow-y-auto no-scrollbar">
+      <!-- Xona yaratish va kod orqali qo'shilish -->
+      <div class="glass rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-sm font-bold" data-i18n="friendsPlayTitle">Do‘st bilan o‘ynash</h2>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-lg" style="background: rgba(16,185,129,0.16); color: var(--accent);" data-i18n="roomBadge">Xona</span>
+        </div>
+        <div class="glass rounded-xl p-3 mb-3 text-center">
+          <div class="text-[10px] uppercase font-bold tracking-wider mb-1" style="color: var(--text-muted);" data-i18n="roomCodeLabel">Sizning xona kodingiz</div>
+          <div id="roomCodeDisplay" class="font-mono text-2xl font-extrabold tracking-widest mb-2" style="color: var(--accent);">SHX-842</div>
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="copyRoomCode()" class="glass-btn py-2 rounded-xl text-xs font-semibold" data-i18n="btnCopy">📋 Nusxalash</button>
+            <button onclick="inviteTelegramFriend()" class="accent-btn py-2 rounded-xl text-xs font-semibold" data-i18n="btnInvite">✈️ Taklif qilish</button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <input id="joinCodeInput" type="text" data-i18n-placeholder="joinPlaceholder" placeholder="Kod kiriting (SHX-123)" class="flex-1 glass rounded-xl px-3 py-2.5 text-xs font-mono outline-none" style="color: var(--text-main);" />
+          <button onclick="joinOnlineRoom()" class="glass-btn px-4 py-2.5 rounded-xl text-xs font-bold" data-i18n="btnJoin">Kirish</button>
+        </div>
+      </div>
+
+      <!-- Do'stlar ro'yxati -->
+      <div class="glass rounded-2xl p-4 flex flex-col gap-2.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider" style="color: var(--text-muted);" data-i18n="friendsListTitle">Do‘stlar ro‘yxati</h3>
+          <span class="text-[11px] font-semibold" style="color: var(--accent);" data-i18n="onlineCount">2 onlayn</span>
+        </div>
+
+        <div class="flex items-center justify-between p-2.5 rounded-xl glass">
+          <div class="flex items-center gap-2.5">
+            <div class="relative w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center font-bold text-xs text-emerald-400">
+              A
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#0b0b0d]"></span>
+            </div>
+            <div>
+              <div class="text-xs font-bold">Azizbek</div>
+              <div class="text-[10px]" style="color: var(--text-muted);"><span data-i18n="ratingShort">Reyting</span>: 1420 • <span data-i18n="statusOnline">Onlayn</span></div>
+            </div>
+          </div>
+          <button onclick="challengeFriend('Azizbek')" class="accent-btn px-3 py-1.5 rounded-xl text-[11px] font-bold" data-i18n="btnChallenge">Chaqirish</button>
+        </div>
+
+        <div class="flex items-center justify-between p-2.5 rounded-xl glass">
+          <div class="flex items-center gap-2.5">
+            <div class="relative w-9 h-9 rounded-xl bg-emerald-500/20 flex items-center justify-center font-bold text-xs text-emerald-400">
+              S
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-[#0b0b0d]"></span>
+            </div>
+            <div>
+              <div class="text-xs font-bold">Sardor</div>
+              <div class="text-[10px]" style="color: var(--text-muted);"><span data-i18n="ratingShort">Reyting</span>: 1380 • <span data-i18n="statusOnline">Onlayn</span></div>
+            </div>
+          </div>
+          <button onclick="challengeFriend('Sardor')" class="accent-btn px-3 py-1.5 rounded-xl text-[11px] font-bold" data-i18n="btnChallenge">Chaqirish</button>
+        </div>
+
+        <div class="flex items-center justify-between p-2.5 rounded-xl glass opacity-75">
+          <div class="flex items-center gap-2.5">
+            <div class="relative w-9 h-9 rounded-xl bg-white/10 flex items-center justify-center font-bold text-xs">
+              D
+              <span class="absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-zinc-500 border-2 border-[#0b0b0d]"></span>
+            </div>
+            <div>
+              <div class="text-xs font-bold">Dilnoza</div>
+              <div class="text-[10px]" style="color: var(--text-muted);"><span data-i18n="ratingShort">Reyting</span>: 1510 • <span data-i18n="statusOffline">Oflayn</span></div>
+            </div>
+          </div>
+          <button onclick="showToast(t('friendOfflineToast', { name: 'Dilnoza' }))" class="glass-btn px-3 py-1.5 rounded-xl text-[11px] font-semibold" data-i18n="btnInviteShort">Taklif</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. PROFIL TABI (PROFILE & STATS) ==================== -->
+    <section id="viewProfile" class="hidden flex-1 flex flex-col gap-3 py-1 overflow-y-auto no-scrollbar">
+      <!-- Foydalanuvchi kartasi -->
+      <div class="glass rounded-2xl p-4 flex items-center gap-3.5">
+        <div class="w-14 h-14 rounded-2xl flex items-center justify-center font-extrabold text-white text-2xl shrink-0" style="background: var(--accent);">
+          <span id="userInitial">S</span>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-medium" style="color: var(--text-muted);" data-i18n="tgPlayer">Telegram o‘yinchi</div>
+          <div class="text-lg font-extrabold truncate leading-tight" id="userName">Mehmon</div>
+          <div class="mt-1 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg text-[10px] font-bold" style="background: rgba(16,185,129,0.16); color: var(--accent);">
+            <span>★ <span data-i18n="ratingShort">Reyting</span>:</span>
+            <span id="profileRating">1200</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kengaytirilgan statistika -->
+      <div class="glass rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold" data-i18n="statsTitle">O‘yinlar statistikasi</h3>
+          <span id="statWinRateBadge" class="text-xs font-extrabold px-2 py-0.5 rounded-lg" style="background: rgba(16,185,129,0.16); color: var(--accent);">0%</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mb-3">
+          <div class="glass rounded-2xl p-3 text-center">
+            <div id="statWins" class="text-2xl font-extrabold" style="color: var(--accent);">0</div>
+            <div class="text-[11px] font-medium" style="color: var(--text-muted);" data-i18n="statWinsLabel">G‘alaba</div>
+          </div>
+          <div class="glass rounded-2xl p-3 text-center">
+            <div id="statLosses" class="text-2xl font-extrabold text-zinc-400">0</div>
+            <div class="text-[11px] font-medium" style="color: var(--text-muted);" data-i18n="statLossesLabel">Mag‘lubiyat</div>
+          </div>
+          <div class="glass rounded-2xl p-3 text-center">
+            <div id="statDraws" class="text-2xl font-extrabold text-amber-400">0</div>
+            <div class="text-[11px] font-medium" style="color: var(--text-muted);" data-i18n="statDrawsLabel">Durang</div>
+          </div>
+          <div class="glass rounded-2xl p-3 text-center">
+            <div id="statFriendly" class="text-2xl font-extrabold text-sky-400">0</div>
+            <div class="text-[11px] font-medium" style="color: var(--text-muted);" data-i18n="statFriendlyLabel">Do‘stlik o‘yini</div>
+          </div>
+        </div>
+
+        <div class="glass rounded-xl p-3 flex items-center justify-between text-xs mb-2">
+          <span style="color: var(--text-muted);" data-i18n="statTotalLabel">Jami o‘yinlar</span>
+          <span id="statTotal" class="font-bold">0</span>
+        </div>
+        <div class="glass rounded-xl p-3 flex items-center justify-between text-xs mb-3">
+          <span style="color: var(--text-muted);" data-i18n="statStreakLabel">Ketma-ket g‘alaba</span>
+          <span id="statStreak" class="font-bold">0 🔥</span>
+        </div>
+
+        <button onclick="resetStats()" class="w-full py-2.5 rounded-xl text-xs font-semibold glass-btn" style="color: var(--accent);" data-i18n="btnResetStats">
+          Statistikani tozalash
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== PASTKI TOOLBAR (NAVIGATION) ==================== -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 px-4 safe-pb pt-1 pointer-events-none">
+    <div class="max-w-md mx-auto glass-strong rounded-2xl p-1.5 grid grid-cols-3 gap-1 pointer-events-auto">
+      <button id="navGame" onclick="switchTab('game')" class="nav-active py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-all">
+        <span class="text-base leading-none">♟️</span>
+        <span data-i18n="tabGame">O‘yin</span>
+      </button>
+      <button id="navFriends" onclick="switchTab('friends')" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-all" style="color: var(--text-muted);">
+        <span class="text-base leading-none">👥</span>
+        <span data-i18n="tabFriends">Do‘stlar</span>
+      </button>
+      <button id="navProfile" onclick="switchTab('profile')" class="py-2 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold transition-all" style="color: var(--text-muted);">
+        <span class="text-base leading-none">👤</span>
+        <span data-i18n="tabProfile">Profil</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== MODALLAR ==================== -->
+
+  <!-- Piyodani almashtirish (Promotion) modali -->
+  <div id="promotionModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+    <div class="glass-strong modal-fade rounded-3xl p-5 w-full max-w-xs text-center">
+      <h3 class="text-sm font-bold mb-1" data-i18n="promoTitle">Piyodani almashtirish</h3>
+      <p class="text-xs mb-4" style="color: var(--text-muted);" data-i18n="promoDesc">Qaysi donani tanlaysiz?</p>
+      <div class="grid grid-cols-4 gap-2" id="promotionChoices"></div>
+    </div>
+  </div>
+
+  <!-- O'yin tugadi (Game Over) modali -->
+  <div id="gameOverModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="glass-strong modal-fade rounded-3xl p-6 w-full max-w-xs text-center">
+      <div id="goEmoji" class="text-5xl mb-2">🏆</div>
+      <h2 id="goTitle" class="text-xl font-extrabold mb-1" data-i18n="goCheckmate">Mot!</h2>
+      <p id="goSubtitle" class="text-xs mb-5" style="color: var(--text-muted);" data-i18n="goWinMsg">Siz g‘alaba qozondingiz</p>
+      <div class="flex flex-col gap-2">
+        <button onclick="closeModal('gameOverModal'); startNewGame();" class="accent-btn w-full py-3 rounded-2xl text-sm font-bold" data-i18n="btnPlayAgain">
+          Qayta o‘ynash
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="shareResult()" class="glass-btn py-2.5 rounded-xl text-xs font-semibold" data-i18n="btnShare">📤 Ulashish</button>
+          <button onclick="closeModal('gameOverModal'); goToMenu();" class="glass-btn py-2.5 rounded-xl text-xs font-semibold" data-i18n="btnMenu">🏠 Menyu</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tasdiqlash (Taslim bo'lish) modali -->
+  <div id="resignModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-sm p-4">
+    <div class="glass-strong modal-fade rounded-3xl p-5 w-full max-w-xs text-center">
+      <div class="text-3xl mb-2">🏳️</div>
+      <h3 class="text-base font-bold mb-1" data-i18n="resignTitle">Taslim bo‘lasizmi?</h3>
+      <p class="text-xs mb-4" style="color: var(--text-muted);" data-i18n="resignDesc">Bu o‘yin mag‘lubiyat sifatida saqlanadi.</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeModal('resignModal')" class="glass-btn py-2.5 rounded-xl text-xs font-semibold" data-i18n="btnCancel">Bekor qilish</button>
+        <button onclick="executeResign()" class="accent-btn py-2.5 rounded-xl text-xs font-bold" data-i18n="btnConfirmResign">Ha, taslim</button>
+      </div>
+    </div>
+  </div>
+<!-- ... existing code ... -->
+    // ==================== KO‘P TILLILIK (UZ / RU / EN) ====================
+    const I18N = {
+      uz: {
+        appTitle: 'SHAXMAT',
+        appSubtitle: 'AI • Telegram',
+        difficultyShort: 'AI:',
+        diffEasy: 'Oson',
+        diffMedium: 'O‘rtacha',
+        diffHard: 'Qiyin',
+        aiModeTitle: 'Shaxmat AI',
+        aiModeDesc: 'Aqlli bot bilan o‘ynash (offline)',
+        chooseSide: 'Qaysi rangda o‘ynaysiz?',
+        sideWhite: '♔ Oq',
+        sideRandom: '🎲 Tasodifiy',
+        sideBlack: '♚ Qora',
+        timeControl: 'Vaqt nazorati',
+        startGame: 'O‘YINNI BOSHLASH',
+        aiThinking: 'o‘ylamoqda...',
+        historyLabel: 'Tarix:',
+        gameStarted: 'O‘yin boshlandi',
+        btnMenu: 'Menyu',
+        btnUndo: 'Ortga',
+        btnFlip: 'Aylantir',
+        btnResign: 'Taslim',
+        btnNew: 'Yangi',
+        friendsPlayTitle: 'Do‘st bilan o‘ynash',
+        roomBadge: 'Xona',
+        roomCodeLabel: 'Sizning xona kodingiz',
+        btnCopy: '📋 Nusxalash',
+        btnInvite: '✈️ Taklif qilish',
+        joinPlaceholder: 'Kod kiriting (SHX-123)',
+        btnJoin: 'Kirish',
+        friendsListTitle: 'Do‘stlar ro‘yxati',
+        onlineCount: '2 onlayn',
+        ratingShort: 'Reyting',
+        statusOnline: 'Onlayn',
+        statusOffline: 'Oflayn',
+        btnChallenge: 'Chaqirish',
+        btnInviteShort: 'Taklif',
+        friendOfflineToast: '{name} hozir oflayn',
+        challengeToast: '{name}ga taklif yuborildi!',
+        tgPlayer: 'Telegram o‘yinchi',
+        statsTitle: 'O‘yinlar statistikasi',
+        statWinsLabel: 'G‘alaba',
+        statLossesLabel: 'Mag‘lubiyat',
+        statDrawsLabel: 'Durang',
+        statFriendlyLabel: 'Do‘stlik o‘yini',
+        statTotalLabel: 'Jami o‘yinlar',
+        statStreakLabel: 'Ketma-ket g‘alaba',
+        btnResetStats: 'Statistikani tozalash',
+        statsResetToast: 'Statistika tozalandi',
+        tabGame: 'O‘yin',
+        tabFriends: 'Do‘stlar',
+        tabProfile: 'Profil',
+        promoTitle: 'Piyodani almashtirish',
+        promoDesc: 'Qaysi donani tanlaysiz?',
+        goCheckmate: 'Mot!',
+        goStalemate: 'Pat!',
+        goDraw: 'Durang!',
+        goTimeout: 'Vaqt tugadi!',
+        goResign: 'Taslim bo‘lish!',
+        goDrawMsg: 'O‘yin teng natija bilan yakunlandi.',
+        goWinMsg: 'Tabriklaymiz, siz g‘alaba qozondingiz!',
+        goLossMsg: 'Bu safar AI Bot g‘alaba qozondi.',
+        goWhiteWinFriendly: 'Oq donalar g‘alaba qozondi! (Do‘stlik)',
+        goBlackWinFriendly: 'Qora donalar g‘alaba qozondi! (Do‘stlik)',
+        btnPlayAgain: 'Qayta o‘ynash',
+        btnShare: '📤 Ulashish',
+        resignTitle: 'Taslim bo‘lasizmi?',
+        resignDesc: 'Bu o‘yin mag‘lubiyat sifatida saqlanadi.',
+        btnCancel: 'Bekor qilish',
+        btnConfirmResign: 'Ha, taslim',
+        winRateSuffix: '% g‘alaba',
+        shareToast: 'Natija ulashishga tayyor!'
+      },
+      ru: {
+        appTitle: 'ШАХМАТЫ',
+        appSubtitle: 'AI • Telegram',
+        difficultyShort: 'ИИ:',
+        diffEasy: 'Легкий',
+        diffMedium: 'Средний',
+        diffHard: 'Сложный',
+        aiModeTitle: 'Шахматы с ИИ',
+        aiModeDesc: 'Умный бот (работает офлайн)',
+        chooseSide: 'Выберите цвет фигур',
+        sideWhite: '♔ Белые',
+        sideRandom: '🎲 Случайно',
+        sideBlack: '♚ Черные',
+        timeControl: 'Контроль времени',
+        startGame: 'НАЧАТЬ ИГРУ',
+        aiThinking: 'думает...',
+        historyLabel: 'Ходы:',
+        gameStarted: 'Игра началась',
+        btnMenu: 'Меню',
+        btnUndo: 'Назад',
+        btnFlip: 'Поворот',
+        btnResign: 'Сдаться',
+        btnNew: 'Новая',
+        friendsPlayTitle: 'Играть с другом',
+        roomBadge: 'Комната',
+        roomCodeLabel: 'Код вашей комнаты',
+        btnCopy: '📋 Копировать',
+        btnInvite: '✈️ Пригласить',
+        joinPlaceholder: 'Введите код (SHX-123)',
+        btnJoin: 'Войти',
+        friendsListTitle: 'Список друзей',
+        onlineCount: '2 онлайн',
+        ratingShort: 'Рейтинг',
+        statusOnline: 'Онлайн',
+        statusOffline: 'Офлайн',
+        btnChallenge: 'Вызов',
+        btnInviteShort: 'Звать',
+        friendOfflineToast: '{name} сейчас офлайн',
+        challengeToast: 'Приглашение отправлено {name}!',
+        tgPlayer: 'Игрок Telegram',
+        statsTitle: 'Статистика игр',
+        statWinsLabel: 'Победы',
+        statLossesLabel: 'Поражения',
+        statDrawsLabel: 'Ничьи',
+        statFriendlyLabel: 'Дружеские игры',
+        statTotalLabel: 'Всего игр',
+        statStreakLabel: 'Серия побед',
+        btnResetStats: 'Сбросить статистику',
+        statsResetToast: 'Статистика сброшена',
+        tabGame: 'Игра',
+        tabFriends: 'Друзья',
+        tabProfile: 'Профиль',
+        promoTitle: 'Превращение пешки',
+        promoDesc: 'Выберите фигуру',
+        goCheckmate: 'Мат!',
+        goStalemate: 'Пат!',
+        goDraw: 'Ничья!',
+        goTimeout: 'Время вышло!',
+        goResign: 'Сдача!',
+        goDrawMsg: 'Игра завершилась вничью.',
+        goWinMsg: 'Поздравляем, вы победили!',
+        goLossMsg: 'В этот раз победил ИИ Бот.',
+        goWhiteWinFriendly: 'Белые победили! (Дружеская)',
+        goBlackWinFriendly: 'Черные победили! (Дружеская)',
+        btnPlayAgain: 'Играть снова',
+        btnShare: '📤 Поделиться',
+        resignTitle: 'Сдаться?',
+        resignDesc: 'Эта игра будет засчитана как поражение.',
+        btnCancel: 'Отмена',
+        btnConfirmResign: 'Да, сдаюсь',
+        winRateSuffix: '% побед',
+        shareToast: 'Результат готов к отправке!'
+      },
+      en: {
+        appTitle: 'CHESS',
+        appSubtitle: 'AI • Telegram',
+        difficultyShort: 'AI:',
+        diffEasy: 'Easy',
+        diffMedium: 'Medium',
+        diffHard: 'Hard',
+        aiModeTitle: 'Chess vs AI',
+        aiModeDesc: 'Smart bot opponent (offline)',
+        chooseSide: 'Choose your side',
+        sideWhite: '♔ White',
+        sideRandom: '🎲 Random',
+        sideBlack: '♚ Black',
+        timeControl: 'Time control',
+        startGame: 'START GAME',
+        aiThinking: 'thinking...',
+        historyLabel: 'Moves:',
+        gameStarted: 'Game started',
+        btnMenu: 'Menu',
+        btnUndo: 'Undo',
+        btnFlip: 'Flip',
+        btnResign: 'Resign',
+        btnNew: 'New',
+        friendsPlayTitle: 'Play with Friend',
+        roomBadge: 'Room',
+        roomCodeLabel: 'Your room code',
+        btnCopy: '📋 Copy',
+        btnInvite: '✈️ Invite',
+        joinPlaceholder: 'Enter code (SHX-123)',
+        btnJoin: 'Join',
+        friendsListTitle: 'Friends List',
+        onlineCount: '2 online',
+        ratingShort: 'Rating',
+        statusOnline: 'Online',
+        statusOffline: 'Offline',
+        btnChallenge: 'Challenge',
+        btnInviteShort: 'Invite',
+        friendOfflineToast: '{name} is currently offline',
+        challengeToast: 'Challenge sent to {name}!',
+        tgPlayer: 'Telegram Player',
+        statsTitle: 'Game Statistics',
+        statWinsLabel: 'Wins',
+        statLossesLabel: 'Losses',
+        statDrawsLabel: 'Draws',
+        statFriendlyLabel: 'Friendly Matches',
+        statTotalLabel: 'Total Games',
+        statStreakLabel: 'Win Streak',
+        btnResetStats: 'Reset Statistics',
+        statsResetToast: 'Statistics cleared',
+        tabGame: 'Game',
+        tabFriends: 'Friends',
+        tabProfile: 'Profile',
+        promoTitle: 'Pawn Promotion',
+        promoDesc: 'Choose a piece',
+        goCheckmate: 'Checkmate!',
+        goStalemate: 'Stalemate!',
+        goDraw: 'Draw!',
+        goTimeout: 'Time out!',
+        goResign: 'Resigned!',
+        goDrawMsg: 'The game ended in a draw.',
+        goWinMsg: 'Congratulations, you won!',
+        goLossMsg: 'AI Bot won this time.',
+        goWhiteWinFriendly: 'White won! (Friendly)',
+        goBlackWinFriendly: 'Black won! (Friendly)',
+        btnPlayAgain: 'Play Again',
+        btnShare: '📤 Share',
+        resignTitle: 'Resign game?',
+        resignDesc: 'This game will be recorded as a loss.',
+        btnCancel: 'Cancel',
+        btnConfirmResign: 'Yes, resign',
+        winRateSuffix: '% wins',
+        shareToast: 'Result ready to share!'
+      }
+    };
+
+    let currentLang = localStorage.getItem('chess_lang') || 'uz';
+
+    function t(key, vars = {}) {
+      const dict = I18N[currentLang] || I18N.uz;
+      let str = dict[key] || I18N.uz[key] || key;
+      Object.keys(vars).forEach(k => {
+        str = str.replace(`{${k}}`, vars[k]);
+      });
+      return str;
+    }
+
+    function applyTranslations() {
+      document.documentElement.lang = currentLang;
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        el.setAttribute('placeholder', t(key));
+      });
+
+      // Active pill highlight
+      ['uz', 'ru', 'en'].forEach(l => {
+        const btn = document.getElementById('langBtn' + l.charAt(0).toUpperCase() + l.slice(1));
+        if (!btn) return;
+        if (l === currentLang) {
+          btn.classList.add('lang-pill-active');
+          btn.style.color = '#ffffff';
+        } else {
+          btn.classList.remove('lang-pill-active');
+          btn.style.color = 'var(--text-muted)';
+        }
+      });
+
+      updateStatsUI();
+    }
+
+    function setLanguage(lang) {
+      if (!I18N[lang]) return;
+      currentLang = lang;
+      localStorage.setItem('chess_lang', lang);
+      haptic('light');
+      applyTranslations();
+    }
+
+    // ==================== STATISTIKA (localStorage) ====================
+    function loadStats() {
+      const def = { total: 0, wins: 0, draws: 0, losses: 0, friendly: 0, streak: 0, rating: 1200 };
+      try {
+        return { ...def, ...JSON.parse(localStorage.getItem('chess_tma_stats') || '{}') };
+      } catch {
+        return def;
+      }
+    }
+
+    function saveStats(stats) {
+      localStorage.setItem('chess_tma_stats', JSON.stringify(stats));
+      updateStatsUI();
+    }
+
+    function recordResult(result, isFriendly = false) {
+      const s = loadStats();
+      s.total += 1;
+      if (isFriendly) {
+        s.friendly += 1;
+      }
+      if (result === 'win') {
+        s.wins += 1;
+        s.streak += 1;
+        s.rating = (s.rating || 1200) + 15;
+      } else if (result === 'draw') {
+        s.draws += 1;
+      } else if (result === 'loss') {
+        s.losses += 1;
+        s.streak = 0;
+        s.rating = Math.max(800, (s.rating || 1200) - 10);
+      }
+      saveStats(s);
+    }
+
+    function updateStatsUI() {
+      const s = loadStats();
+      const winRate = s.total > 0 ? Math.round((s.wins / s.total) * 100) : 0;
+      const elTotal = document.getElementById('statTotal');
+      if (elTotal) elTotal.textContent = s.total;
+      const elWins = document.getElementById('statWins');
+      if (elWins) elWins.textContent = s.wins;
+      const elDraws = document.getElementById('statDraws');
+      if (elDraws) elDraws.textContent = s.draws;
+      const elLosses = document.getElementById('statLosses');
+      if (elLosses) elLosses.textContent = s.losses;
+      const elFriendly = document.getElementById('statFriendly');
+      if (elFriendly) elFriendly.textContent = s.friendly || 0;
+      const elStreak = document.getElementById('statStreak');
+      if (elStreak) elStreak.textContent = `${s.streak} 🔥`;
+      const elRate = document.getElementById('statWinRateBadge');
+      if (elRate) elRate.textContent = `${winRate}${t('winRateSuffix')}`;
+      const elRating = document.getElementById('profileRating');
+      if (elRating) elRating.textContent = s.rating || 1200;
+    }
+
+    function resetStats() {
+      saveStats({ total: 0, wins: 0, draws: 0, losses: 0, friendly: 0, streak: 0, rating: 1200 });
+      showToast(t('statsResetToast'));
+    }
+
+    // ==================== PASTKI TOOLBAR NAVIGATSIYASI ====================
+    function switchTab(tab) {
+      haptic('light');
+      const vMenu = document.getElementById('viewMenu');
+      const vGame = document.getElementById('viewGame');
+      const vFriends = document.getElementById('viewFriends');
+      const vProfile = document.getElementById('viewProfile');
+
+      vMenu.classList.add('hidden');
+      vGame.classList.add('hidden');
+      vFriends.classList.add('hidden');
+      vProfile.classList.add('hidden');
+
+      ['navGame', 'navFriends', 'navProfile'].forEach(id => {
+        const el = document.getElementById(id);
+        el.classList.remove('nav-active');
+        el.style.color = 'var(--text-muted)';
+      });
+
+      if (tab === 'game') {
+        if (!isGameOver && game.history().length > 0) {
+          vGame.classList.remove('hidden');
+        } else {
+          vMenu.classList.remove('hidden');
+        }
+        const n = document.getElementById('navGame');
+        n.classList.add('nav-active');
+        n.style.color = 'var(--accent)';
+      } else if (tab === 'friends') {
+        vFriends.classList.remove('hidden');
+        const n = document.getElementById('navFriends');
+        n.classList.add('nav-active');
+        n.style.color = 'var(--accent)';
+      } else if (tab === 'profile') {
+        updateStatsUI();
+        vProfile.classList.remove('hidden');
+        const n = document.getElementById('navProfile');
+        n.classList.add('nav-active');
+        n.style.color = 'var(--accent)';
+      }
+    }
+
+    function challengeFriend(name) {
+      showToast(t('challengeToast', { name }));
+      haptic('success');
+      selectMode('local');
+      startNewGame();
+    }
+
+    // Boshlang'ich sozlash
+    window.addEventListener('DOMContentLoaded', () => {
+      const savedTheme = localStorage.getItem('chess_theme');
+      if (savedTheme === 'light') {
+        toggleTheme();
+      }
+      applyTranslations();
+      updateStatsUI();
+    });
+  </script>
+</body>
+</html>
