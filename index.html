@@ -223,7 +223,7 @@
         </div>
       </div>
 
-      <!-- RAMKASIZ 3D Three.js Doska -->
+      <!-- RAMKASIZ 3D HDR Ultra Realistic Doska -->
       <div id="board-3d-container" class="hidden"></div>
 
       <div class="relative flex items-center gap-2">
@@ -710,18 +710,37 @@
       renderBoard(); checkGameOver();
     }
 
-    /* ==================== 3D: TOZA OQ & OCH KULRANG, KICHIKROQ DONALAR ==================== */
+    /* ==================== 3D: HDR ULTRA REALISTIC (OCH & TO‘QROQ QAYMOQRANG) ==================== */
     let threeInited = false, scene, camera, renderer, controls, raycaster, pointer;
     let boardGroup, piecesGroup, markersGroup, squareMeshes = [];
+    let lightSqTex, darkSqTex, lightPieceTex, darkPieceTex;
     const SQ_SIZE = 1;
-    const LIGHT_SQ_COLOR = 0xf1f5f9; // Toza oq-kulrang
-    const DARK_SQ_COLOR  = 0x94a3b8; // Toza och kulrang
-    const SELECT_COLOR   = 0xfacc15; // Tanlangan katak (sariq)
+    const SELECT_COLOR = 0xfacc15;
+
+    function createWoodTexture(baseHex, grainHex, contrast = 0.1) {
+      const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 512, 512);
+      for (let i = 0; i < 95; i++) {
+        ctx.strokeStyle = grainHex;
+        ctx.globalAlpha = contrast * (0.25 + Math.random() * 0.75);
+        ctx.lineWidth = 1 + Math.random() * 3.5;
+        ctx.beginPath();
+        const y = Math.random() * 512;
+        ctx.moveTo(0, y);
+        ctx.bezierCurveTo(170, y + (Math.random() - 0.5) * 28, 340, y + (Math.random() - 0.5) * 28, 512, y);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      return tex;
+    }
 
     function makeLabelSprite(text) {
       const canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 64;
       const ctx = canvas.getContext('2d');
-      ctx.font = 'bold 34px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.8)';
+      ctx.font = 'bold 34px sans-serif'; ctx.fillStyle = 'rgba(245,232,199,0.85)';
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 32, 32);
       const tex = new THREE.CanvasTexture(canvas);
       const mesh = new THREE.Mesh(
@@ -732,69 +751,75 @@
       return mesh;
     }
 
-    function createClassicPiece(type, color) {
+    function createRealisticPiece(type, color) {
       const isWhite = color === 'w';
-      const mat = new THREE.MeshStandardMaterial({
-        color: isWhite ? 0xf8fafc : 0x475569, // Oqlar toza oq, qoralar toza kulrang
-        roughness: isWhite ? 0.3 : 0.28,
-        metalness: isWhite ? 0.05 : 0.18
+      const mat = new THREE.MeshPhysicalMaterial({
+        map: isWhite ? lightPieceTex : darkPieceTex,
+        color: isWhite ? 0xf7e7c8 : 0x6b2f1c,
+        roughness: isWhite ? 0.16 : 0.14,
+        metalness: 0.04,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.1
       });
-      const accentMat = new THREE.MeshStandardMaterial({
-        color: isWhite ? 0x94a3b8 : 0xe2e8f0,
-        roughness: 0.32, metalness: 0.1
+      const accentMat = new THREE.MeshPhysicalMaterial({
+        color: isWhite ? 0x9c6239 : 0xf2dfc0,
+        roughness: 0.22,
+        metalness: 0.08,
+        clearcoat: 0.75,
+        clearcoatRoughness: 0.16
       });
 
       const group = new THREE.Group();
-      const lathe = (pts, seg = 36) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
+      const lathe = (pts, seg = 40) => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), seg);
 
       if (type === 'p') {
-        group.add(new THREE.Mesh(lathe([[0,0],[0.36,0],[0.36,0.06],[0.32,0.12],[0.25,0.18],[0.27,0.24],[0.19,0.34],[0.15,0.48],[0.23,0.54],[0.18,0.6],[0,0.6]]), mat));
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 28, 28), mat);
-        head.position.y = 0.74; group.add(head);
+        group.add(new THREE.Mesh(lathe([[0,0],[0.38,0],[0.38,0.06],[0.34,0.12],[0.27,0.18],[0.29,0.24],[0.2,0.34],[0.16,0.48],[0.24,0.54],[0.19,0.6],[0,0.6]]), mat));
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 32, 32), mat);
+        head.position.y = 0.75; group.add(head);
       } else if (type === 'r') {
-        group.add(new THREE.Mesh(lathe([[0,0],[0.38,0],[0.38,0.07],[0.33,0.14],[0.27,0.22],[0.23,0.62],[0.31,0.72],[0.31,0.88],[0.21,0.88],[0.21,0.72],[0,0.72]]), mat));
+        group.add(new THREE.Mesh(lathe([[0,0],[0.4,0],[0.4,0.07],[0.35,0.14],[0.29,0.22],[0.24,0.62],[0.33,0.72],[0.33,0.88],[0.22,0.88],[0.22,0.72],[0,0.72]]), mat));
         for (let i = 0; i < 6; i++) {
-          const b = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.13, 0.1), i % 2 === 0 ? mat : accentMat);
+          const b = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.14, 0.11), i % 2 === 0 ? mat : accentMat);
           const a = (i / 6) * Math.PI * 2;
-          b.position.set(Math.cos(a) * 0.25, 0.92, Math.sin(a) * 0.25);
+          b.position.set(Math.cos(a) * 0.26, 0.92, Math.sin(a) * 0.26);
           b.rotation.y = -a + Math.PI / 2;
           group.add(b);
         }
       } else if (type === 'n') {
-        group.add(new THREE.Mesh(lathe([[0,0],[0.38,0],[0.38,0.07],[0.32,0.15],[0.25,0.26],[0.21,0.34],[0,0.34]]), mat));
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.21, 0.46, 24), mat);
-        neck.position.set(0, 0.55, 0.03); neck.rotation.x = 0.3; group.add(neck);
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.21, 0.42), mat);
-        head.position.set(0, 0.82, -0.11); head.rotation.x = 0.38; group.add(head);
-        const mane = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.4, 0.13), accentMat);
-        mane.position.set(0, 0.7, 0.14); mane.rotation.x = 0.25; group.add(mane);
+        group.add(new THREE.Mesh(lathe([[0,0],[0.4,0],[0.4,0.07],[0.34,0.15],[0.26,0.26],[0.22,0.34],[0,0.34]]), mat));
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.22, 0.48, 28), mat);
+        neck.position.set(0, 0.56, 0.03); neck.rotation.x = 0.3; group.add(neck);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.44), mat);
+        head.position.set(0, 0.84, -0.12); head.rotation.x = 0.38; group.add(head);
+        const mane = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.42, 0.14), accentMat);
+        mane.position.set(0, 0.72, 0.15); mane.rotation.x = 0.25; group.add(mane);
       } else if (type === 'b') {
-        group.add(new THREE.Mesh(lathe([[0,0],[0.37,0],[0.37,0.07],[0.32,0.14],[0.25,0.24],[0.17,0.68],[0.25,0.78],[0.19,0.96],[0.1,1.12],[0,1.14]]), mat));
-        const slash = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.21, 0.21), accentMat);
+        group.add(new THREE.Mesh(lathe([[0,0],[0.39,0],[0.39,0.07],[0.34,0.14],[0.27,0.24],[0.18,0.68],[0.26,0.78],[0.2,0.96],[0.1,1.12],[0,1.14]]), mat));
+        const slash = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.22, 0.22), accentMat);
         slash.position.set(0, 0.94, 0); slash.rotation.z = 0.5; group.add(slash);
-        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.06, 20, 20), mat);
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.065, 24, 24), mat);
         tip.position.y = 1.18; group.add(tip);
       } else if (type === 'q') {
-        group.add(new THREE.Mesh(lathe([[0,0],[0.39,0],[0.39,0.08],[0.33,0.16],[0.26,0.26],[0.18,0.76],[0.28,0.92],[0.24,1.02],[0.19,1.1],[0,1.1]]), mat));
+        group.add(new THREE.Mesh(lathe([[0,0],[0.41,0],[0.41,0.08],[0.35,0.16],[0.28,0.26],[0.19,0.76],[0.3,0.92],[0.25,1.02],[0.2,1.1],[0,1.1]]), mat));
         for (let i = 0; i < 8; i++) {
-          const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.065, 0.15, 8), accentMat);
+          const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.16, 10), accentMat);
           const a = (i / 8) * Math.PI * 2;
-          tooth.position.set(Math.cos(a) * 0.22, 1.14, Math.sin(a) * 0.22);
+          tooth.position.set(Math.cos(a) * 0.23, 1.14, Math.sin(a) * 0.23);
           group.add(tooth);
         }
-        const crown = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 20), mat);
+        const crown = new THREE.Mesh(new THREE.SphereGeometry(0.11, 24, 24), mat);
         crown.position.y = 1.16; group.add(crown);
       } else if (type === 'k') {
-        group.add(new THREE.Mesh(lathe([[0,0],[0.4,0],[0.4,0.08],[0.34,0.16],[0.27,0.28],[0.19,0.84],[0.3,1.02],[0.24,1.18],[0.14,1.26],[0,1.26]]), mat));
-        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.23, 0.035, 12, 24), accentMat);
+        group.add(new THREE.Mesh(lathe([[0,0],[0.42,0],[0.42,0.08],[0.36,0.16],[0.29,0.28],[0.2,0.84],[0.32,1.02],[0.25,1.18],[0.15,1.26],[0,1.26]]), mat));
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.035, 14, 28), accentMat);
         collar.rotation.x = Math.PI / 2; collar.position.y = 1.04; group.add(collar);
-        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.26, 0.07), accentMat); vBar.position.y = 1.38; group.add(vBar);
-        const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.21, 0.065, 0.07), accentMat); hBar.position.y = 1.41; group.add(hBar);
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.08), accentMat); vBar.position.y = 1.38; group.add(vBar);
+        const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.07, 0.08), accentMat); hBar.position.y = 1.41; group.add(hBar);
       }
 
       group.children.forEach(c => { c.castShadow = true; c.receiveShadow = true; });
       if (type === 'n' && color === 'b') group.rotation.y = Math.PI;
-      group.scale.set(0.78, 0.78, 0.78); // Donalar kichikroq va tartibli
+      group.scale.set(0.68, 0.68, 0.68); // Ixcham, kichikroq donalar
       return group;
     }
 
@@ -803,9 +828,15 @@
       const container = document.getElementById('board-3d-container');
       const w = container.clientWidth || 360, h = container.clientHeight || 360;
 
+      // Och qaymoqrang va to‘qroq qaymoqrang (yog‘och tekstura bilan)
+      lightSqTex    = createWoodTexture('#f5e8c7', '#dfc896', 0.12);
+      darkSqTex     = createWoodTexture('#c4a26e', '#9c7844', 0.18);
+      lightPieceTex = createWoodTexture('#f2dfc0', '#cfb07a', 0.14);
+      darkPieceTex  = createWoodTexture('#6b281a', '#3a1109', 0.26);
+
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
-      camera.position.set(0, 9.2, 6.2);
+      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+      camera.position.set(0, 9.2, 6.0);
 
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
       renderer.setClearColor(0x000000, 0);
@@ -813,17 +844,28 @@
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.12;
+      renderer.outputEncoding = THREE.sRGBEncoding;
       container.innerHTML = ''; container.appendChild(renderer.domElement);
 
       controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true; controls.dampingFactor = 0.08;
       controls.maxPolarAngle = Math.PI / 2.06; controls.minDistance = 5; controls.maxDistance = 18;
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.78));
-      const dir = new THREE.DirectionalLight(0xffffff, 0.85);
-      dir.position.set(6, 14, 7); dir.castShadow = true; dir.shadow.mapSize.set(1024, 1024); scene.add(dir);
-      const fill = new THREE.DirectionalLight(0xe2e8f0, 0.28);
-      fill.position.set(-7, 6, -6); scene.add(fill);
+      // HDR studiya yoritish
+      scene.add(new THREE.HemisphereLight(0xfff7e6, 0x3b2a1e, 0.85));
+      const keyLight = new THREE.DirectionalLight(0xfff4df, 1.35);
+      keyLight.position.set(6, 14, 7);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.set(2048, 2048);
+      keyLight.shadow.bias = -0.0005;
+      keyLight.shadow.radius = 3;
+      scene.add(keyLight);
+
+      const rimLight = new THREE.DirectionalLight(0xe0f2fe, 0.45);
+      rimLight.position.set(-7, 7, -6);
+      scene.add(rimLight);
 
       boardGroup = new THREE.Group(); piecesGroup = new THREE.Group(); markersGroup = new THREE.Group();
       scene.add(boardGroup); scene.add(piecesGroup); scene.add(markersGroup);
@@ -833,10 +875,13 @@
         const isLight = (r + c) % 2 === 1;
         const mesh = new THREE.Mesh(
           new THREE.BoxGeometry(SQ_SIZE, 0.16, SQ_SIZE),
-          new THREE.MeshStandardMaterial({
-            color: isLight ? LIGHT_SQ_COLOR : DARK_SQ_COLOR,
-            roughness: 0.55,
-            metalness: 0.05
+          new THREE.MeshPhysicalMaterial({
+            map: isLight ? lightSqTex : darkSqTex,
+            color: 0xffffff,
+            roughness: 0.34,
+            metalness: 0.03,
+            clearcoat: 0.38,
+            clearcoatRoughness: 0.25
           })
         );
         mesh.position.set((c - 3.5) * SQ_SIZE, -0.08, (3.5 - r) * SQ_SIZE);
@@ -879,21 +924,20 @@
       while (markersGroup.children.length) markersGroup.remove(markersGroup.children[0]);
       const valid = selectedSquare ? game.moves({ square: selectedSquare, verbose: true }) : [];
       squareMeshes.forEach(m => {
-        const base = m.userData.isLight ? LIGHT_SQ_COLOR : DARK_SQ_COLOR;
-        m.material.color.setHex(m.userData.sq === selectedSquare ? SELECT_COLOR : base);
+        m.material.color.setHex(m.userData.sq === selectedSquare ? SELECT_COLOR : 0xffffff);
       });
       valid.forEach(mv => {
         const c = 'abcdefgh'.indexOf(mv.to[0]), r = parseInt(mv.to[1], 10) - 1;
         const dot = new THREE.Mesh(
-          new THREE.CylinderGeometry(mv.captured ? 0.36 : 0.14, mv.captured ? 0.36 : 0.14, 0.04, 24),
-          new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.82 })
+          new THREE.CylinderGeometry(mv.captured ? 0.34 : 0.13, mv.captured ? 0.34 : 0.13, 0.04, 24),
+          new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.85 })
         );
         dot.position.set((c - 3.5) * SQ_SIZE, 0.03, (3.5 - r) * SQ_SIZE); markersGroup.add(dot);
       });
       const b = game.board();
       for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
         const p = b[7 - r][c]; if (!p) continue;
-        const mesh = createClassicPiece(p.type, p.color);
+        const mesh = createRealisticPiece(p.type, p.color);
         mesh.position.set((c - 3.5) * SQ_SIZE, 0, (3.5 - r) * SQ_SIZE);
         piecesGroup.add(mesh);
       }
