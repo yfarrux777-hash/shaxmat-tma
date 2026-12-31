@@ -94,10 +94,11 @@
     /* RAMKASIZ 3D Three.js Container */
     #board-3d-container {
       width: 100%; aspect-ratio: 1 / 1; max-width: 400px;
-      margin: 0 auto; border-radius: 10px; overflow: hidden;
-      border: 4px solid #f5eedc;
-      box-shadow: 0 18px 42px rgba(0,0,0,0.55);
-      background: #0a1418; touch-action: none; position: relative;
+      margin: 0 auto; border-radius: 0; overflow: hidden;
+      border: none;
+      box-shadow: none;
+      background: transparent;
+      touch-action: none; position: relative;
     }
     #board-3d-container canvas { display: block; width: 100% !important; height: 100% !important; }
 
@@ -222,7 +223,7 @@
         </div>
       </div>
 
-      <!-- 3D Yog'och Three.js Doska -->
+      <!-- RAMKASIZ 3D Three.js Doska -->
       <div id="board-3d-container" class="hidden"></div>
 
       <div class="relative flex items-center gap-2">
@@ -331,7 +332,6 @@
         </div>
         <div>
           <p id="txt-pieces" class="text-xs font-bold mb-2">Donalar</p>
-          <!-- 3-chi dona endi STAUNTY -->
           <div class="grid grid-cols-3 gap-2">
             <button onclick="setPieceStyle('cburnett')" id="ps-cburnett" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/cburnett/wN.svg" alt=""></button>
             <button onclick="setPieceStyle('maestro')" id="ps-maestro" class="piece-pick"><img src="https://raw.githubusercontent.com/lichess-org/lila/master/public/piece/maestro/wN.svg" alt=""></button>
@@ -710,10 +710,10 @@
       renderBoard(); checkGameOver();
     }
 
-    /* ==================== 3D: RASMDAGI KABI YOG'OCH DIZAYN ==================== */
+    /* ==================== 3D: RAMKASIZ, HARF/RAQAMLI, OCH KULRANG ==================== */
     let threeInited = false, scene, camera, renderer, controls, raycaster, pointer;
     let boardGroup, piecesGroup, markersGroup, squareMeshes = [];
-    let lightWoodTex, darkWoodTex, lightPieceTex, darkPieceTex;
+    let lightTex, darkTex, lightPieceTex, darkPieceTex;
     const SQ_SIZE = 1;
 
     function createWoodTexture(baseHex, stripeHex, contrast = 0.14) {
@@ -736,17 +736,31 @@
       return tex;
     }
 
+    function makeLabelSprite(text) {
+      const canvas = document.createElement('canvas'); canvas.width = 64; canvas.height = 64;
+      const ctx = canvas.getContext('2d');
+      ctx.font = 'bold 34px sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 32, 32);
+      const tex = new THREE.CanvasTexture(canvas);
+      const mesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(0.55, 0.55),
+        new THREE.MeshBasicMaterial({ map: tex, transparent: true })
+      );
+      mesh.rotation.x = -Math.PI / 2;
+      return mesh;
+    }
+
     function createClassicWoodPiece(type, color) {
       const isWhite = color === 'w';
       const mat = new THREE.MeshStandardMaterial({
         map: isWhite ? lightPieceTex : darkPieceTex,
-        color: isWhite ? 0xf5deb3 : 0x8b3a24,
-        roughness: isWhite ? 0.24 : 0.18,
-        metalness: 0.06
+        color: isWhite ? 0xf5deb3 : 0x94a3b8, // Qoralar o‘rniga och kulrang
+        roughness: isWhite ? 0.24 : 0.2,
+        metalness: isWhite ? 0.06 : 0.22
       });
       const accentMat = new THREE.MeshStandardMaterial({
-        color: isWhite ? 0x6b2f1c : 0xe8c696,
-        roughness: 0.28, metalness: 0.08
+        color: isWhite ? 0x64748b : 0xf1f5f9,
+        roughness: 0.28, metalness: 0.12
       });
 
       const group = new THREE.Group();
@@ -781,7 +795,6 @@
         tip.position.y = 1.18; group.add(tip);
       } else if (type === 'q') {
         group.add(new THREE.Mesh(lathe([[0,0],[0.41,0],[0.41,0.08],[0.35,0.16],[0.28,0.26],[0.19,0.76],[0.3,0.92],[0.25,1.02],[0.2,1.1],[0,1.1]]), mat));
-        // Rasmdagi kabi 8 tishli toj
         for (let i = 0; i < 8; i++) {
           const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.16, 8), accentMat);
           const a = (i / 8) * Math.PI * 2;
@@ -808,17 +821,18 @@
       const container = document.getElementById('board-3d-container');
       const w = container.clientWidth || 360, h = container.clientHeight || 360;
 
-      lightWoodTex  = createWoodTexture('#f3e5c8', '#d4b483', 0.16);
-      darkWoodTex   = createWoodTexture('#9c4e32', '#5c2614', 0.28);
-      lightPieceTex = createWoodTexture('#ecd2a4', '#c9a063', 0.2);
-      darkPieceTex  = createWoodTexture('#6b281a', '#2e0e08', 0.35);
+      // To‘q kataklar va donalar och kulrang qilindi
+      lightTex      = createWoodTexture('#f3e5c8', '#d4b483', 0.14);
+      darkTex       = createWoodTexture('#94a3b8', '#64748b', 0.18);
+      lightPieceTex = createWoodTexture('#ecd2a4', '#c9a063', 0.18);
+      darkPieceTex  = createWoodTexture('#94a3b8', '#475569', 0.22);
 
       scene = new THREE.Scene();
-      camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
-      camera.position.set(0, 9.6, 5.2);
+      camera = new THREE.PerspectiveCamera(42, w / h, 0.1, 100);
+      camera.position.set(0, 9.2, 6.2);
 
-      renderer = new THREE.WebGLRenderer({ antialias: true });
-      renderer.setClearColor(0x0a1418, 1);
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setClearColor(0x000000, 0);
       renderer.setSize(w, h);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
       renderer.shadowMap.enabled = true;
@@ -844,7 +858,7 @@
         const mesh = new THREE.Mesh(
           new THREE.BoxGeometry(SQ_SIZE, 0.16, SQ_SIZE),
           new THREE.MeshStandardMaterial({
-            map: isLight ? lightWoodTex : darkWoodTex,
+            map: isLight ? lightTex : darkTex,
             color: 0xffffff,
             roughness: 0.42,
             metalness: 0.04
@@ -853,6 +867,16 @@
         mesh.position.set((c - 3.5) * SQ_SIZE, -0.08, (3.5 - r) * SQ_SIZE);
         mesh.receiveShadow = true; mesh.userData = { sq: 'abcdefgh'[c] + (r + 1), isLight };
         boardGroup.add(mesh); squareMeshes.push(mesh);
+      }
+
+      // Oldingidek yon tomoniga harf va raqamlar (A-H, 1-8)
+      for (let i = 0; i < 8; i++) {
+        const fl = makeLabelSprite('ABCDEFGH'[i]);
+        fl.position.set((i - 3.5) * SQ_SIZE, 0.01, 4.35);
+        boardGroup.add(fl);
+        const rk = makeLabelSprite(String(i + 1));
+        rk.position.set(-4.35, 0.01, (3.5 - i) * SQ_SIZE);
+        boardGroup.add(rk);
       }
 
       raycaster = new THREE.Raycaster(); pointer = new THREE.Vector2();
